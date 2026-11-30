@@ -40,7 +40,7 @@
       height: 720px;
       display: none;
       flex-direction: column;
-      padding: 56px 72px 44px;
+      padding: 54px 70px 40px;
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
@@ -59,15 +59,30 @@
       color: #f8fafc;
       border: none;
     }
+    .canvas-light .slide-chapter {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #1e293b 100%);
+      color: #f8fafc;
+      border: none;
+    }
+    .canvas-light .slide-chapter-2 {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #0f172a 100%);
+      color: #f8fafc;
+      border: none;
+    }
+    .canvas-light .slide-chapter-3 {
+      background: linear-gradient(135deg, #451a03 0%, #78350f 55%, #1e293b 100%);
+      color: #f8fafc;
+      border: none;
+    }
     .canvas-light .s-muted { color: #475569; }
     .canvas-light .s-subtle { color: #64748b; }
     .canvas-light .s-card { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .canvas-light .s-card-decision { background: #eef2ff; border: 2px solid #6366f1; }
     .canvas-light .s-card-accent { background: #eef2ff; border: 1px solid #c7d2fe; }
     .canvas-light .s-card-good { background: #ecfdf5; border: 1px solid #a7f3d0; }
     .canvas-light .s-card-warn { background: #fffbeb; border: 1px solid #fde68a; }
     .canvas-light .s-card-bad { background: #fef2f2; border: 1px solid #fecaca; }
     .canvas-light .s-divider { border-color: #e2e8f0; }
-    .canvas-light .s-code { background: #f1f5f9; color: #312e81; }
     .canvas-light .s-pill { background: #e0e7ff; color: #3730a3; }
 
     /* Dark Presentation Canvas (Toggleable) */
@@ -81,16 +96,33 @@
       color: #f8fafc;
       border: 1px solid #312e81;
     }
+    .canvas-dark .slide-chapter {
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 65%, #1e1b4b 100%);
+      color: #f8fafc;
+      border: 1px solid #4338ca;
+    }
+    .canvas-dark .slide-chapter-2 {
+      background: linear-gradient(135deg, #022c22 0%, #065f46 60%, #0f172a 100%);
+      color: #f8fafc;
+      border: 1px solid #047857;
+    }
+    .canvas-dark .slide-chapter-3 {
+      background: linear-gradient(135deg, #271204 0%, #78350f 60%, #0f172a 100%);
+      color: #f8fafc;
+      border: 1px solid #b45309;
+    }
     .canvas-dark .s-muted { color: #cbd5e1; }
     .canvas-dark .s-subtle { color: #94a3b8; }
     .canvas-dark .s-card { background: #1e293b; border: 1px solid #334155; }
+    .canvas-dark .s-card-decision { background: rgba(79, 70, 229, 0.28); border: 2px solid #818cf8; }
     .canvas-dark .s-card-accent { background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(129, 140, 248, 0.35); }
     .canvas-dark .s-card-good { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.35); }
     .canvas-dark .s-card-warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.35); }
     .canvas-dark .s-card-bad { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.35); }
     .canvas-dark .s-divider { border-color: #334155; }
-    .canvas-dark .s-code { background: #020617; color: #a5b4fc; }
     .canvas-dark .s-pill { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
+    .canvas-dark .s-card-decision,
+    .canvas-dark .s-card-decision [class*="text-indigo-"],
     .canvas-dark .s-card-accent,
     .canvas-dark .s-card-accent [class*="text-indigo-"] { color: #e0e7ff !important; }
     .canvas-dark .s-card-good,
@@ -99,8 +131,6 @@
     .canvas-dark .s-card-warn [class*="text-amber-"] { color: #fef3c7 !important; }
     .canvas-dark .s-card-bad,
     .canvas-dark .s-card-bad [class*="text-rose-"] { color: #ffe4e6 !important; }
-    .canvas-dark .bg-white\/85,
-    .canvas-dark .bg-white\/90 { background: rgba(15, 23, 42, 0.72) !important; color: #f1f5f9 !important; border-color: #334155 !important; }
     .canvas-dark [class*="border-indigo-200"],
     .canvas-dark [class*="border-emerald-200"],
     .canvas-dark [class*="border-amber-200"],
@@ -179,9 +209,9 @@
   <!-- Top Control Bar -->
   <header class="no-print h-12 shrink-0 px-4 flex items-center justify-between border-b border-[var(--border,#cbd5e1)] bg-[var(--card,#ffffff)] text-xs">
     <div class="flex items-center gap-3 min-w-0">
-      <span class="font-semibold tracking-tight truncate">Antigravity 24h 利用分析 LT（v3・10分軽量版）</span>
-      <span id="slide-counter" class="mono px-2 py-0.5 rounded bg-[var(--background,#f1f5f9)] border border-[var(--border,#cbd5e1)] text-[var(--muted-foreground,#475569)] shrink-0">1 / 12</span>
-      <span id="time-badge" class="hidden sm:inline-block px-2 py-0.5 rounded bg-[var(--background,#f1f5f9)] border border-[var(--border,#cbd5e1)] text-[var(--muted-foreground,#475569)] shrink-0">目安 0:35</span>
+      <span class="font-semibold tracking-tight truncate">Antigravity 24h 利用分析 LT（v4改訂・因果構成版）</span>
+      <span id="slide-counter" class="mono px-2 py-0.5 rounded bg-[var(--background,#f1f5f9)] border border-[var(--border,#cbd5e1)] text-[var(--muted-foreground,#475569)] shrink-0">1 / 17</span>
+      <span id="time-badge" class="hidden sm:inline-block px-2 py-0.5 rounded bg-[var(--background,#f1f5f9)] border border-[var(--border,#cbd5e1)] text-[var(--muted-foreground,#475569)] shrink-0">目安 0:20</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button id="btn-prev" title="前のスライド (←)" class="px-2.5 py-1.5 rounded border border-[var(--border,#cbd5e1)] bg-[var(--background,#f1f5f9)] hover:opacity-80 cursor-pointer">←</button>
@@ -196,7 +226,7 @@
 
   <!-- Progress Bar -->
   <div class="no-print h-0.5 w-full bg-[var(--border,#cbd5e1)] shrink-0">
-    <div id="progress-bar" class="h-full bg-[var(--primary,#4f46e5)] transition-all duration-200" style="width: 8.3%"></div>
+    <div id="progress-bar" class="h-full bg-[var(--primary,#4f46e5)] transition-all duration-200" style="width: 5.88%"></div>
   </div>
 
   <!-- Main Stage -->
@@ -207,570 +237,593 @@
         <!-- =========================================================
              SLIDE 1: COVER
         ========================================================== -->
-        <section class="slide slide-cover justify-between" data-time="0:35" data-note="普段は仕事で Claude Code を使っている開発者が、週末の24時間で個人用に Antigravity（Gemini 4 Neon）を使い倒してみた振り返りです。単なるツールの使い方紹介ではなく、全30セッションのローカルログ分析から見えた『業務の AI 活用や開発環境づくりに持ち帰れる判断軸』を10分で共有します。">
-          <div class="flex items-center justify-between">
-            <span class="mono text-sm px-3.5 py-1.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-              LIGHTNING TALK · 10 MIN
-            </span>
-            <span class="mono text-sm text-slate-400">30 Sessions Log Analysis</span>
+        <section class="slide slide-cover justify-between" data-time="0:20" data-note="普段は仕事で Claude Code を使っている開発者です。週末の 24 時間で個人用に Antigravity を試してみた記録と、全 30 セッションのログ分析から見えた『AI への任せ方と境界線』について 10 分でお話しします。">
+          <div class="my-auto space-y-8">
+            <h1 class="text-[58px] font-extrabold leading-[1.2] tracking-tight text-white">
+              個人開発で Antigravity を<br />
+              24 時間使い倒して見えた<br />
+              <span class="text-indigo-300">AI への「任せ方」と「境界線」</span>
+            </h1>
+            <p class="text-2xl text-slate-300 font-medium">
+              全 30 セッションの実ログ分析 × 業務に持ち帰る判断軸
+            </p>
           </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm text-slate-400">01 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 2: INTRO #1 - MOTIVATION (WHY)
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:35" data-note="まず試したきっかけです。仕事で Claude Code を使うことに慣れてきたので、個人でも何か創作してみたいと常々思っていた。第一候補だった Claude Code と直前まで迷ったが、SNS でよく目にしていた Gemini 4 Neon の評判――出力される日本語が自然でいわゆる Claude 語がない、非常に気が利く、トークン効率が良い――と、初めて使うモデルへの好奇心が決定打になった。さらに単なる感想で終わらせず、全 30 セッションのローカルログを振り返って業務にも活かせそうな判断軸を探った。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">きっかけ：Claude Code に慣れ、個人創作で試した</h2>
+
+          <div class="grid grid-cols-12 gap-7 my-auto items-stretch">
+            <div class="col-span-5 s-card rounded-2xl p-8 flex flex-col justify-between h-[410px]">
+              <div class="text-2xl font-extrabold s-muted">背景</div>
+              <p class="text-[26px] font-extrabold leading-relaxed">
+                仕事で <b>Claude Code</b> に慣れ、<br />
+                個人でも何か創作したかった。
+              </p>
+              <p class="text-xl s-muted leading-relaxed">
+                直前まで Claude Code と迷った末、未知のツールを選んだ。
+              </p>
+            </div>
+
+            <div class="col-span-7 s-card-decision rounded-2xl p-8 flex flex-col justify-between h-[410px]">
+              <div class="text-2xl font-extrabold text-indigo-800">Antigravity（Gemini 4 Neon）の決め手</div>
+              <ul class="space-y-5 text-[24px] font-extrabold text-indigo-950 leading-snug">
+                <li>• 日本語が自然でストレスがない（Claude 語がない）</li>
+                <li>• 非常に気が利く・トークン効率が良いという前評判</li>
+                <li>• 初めて使うモデルに対する純粋な好奇心</li>
+              </ul>
+              <p class="text-xl text-indigo-900 font-bold">
+                全 30 セッションのログを分析し、業務に活きる判断軸を探った
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">02 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 3: INTRO #2 - WHAT WAS BUILT (EXPERIMENT)
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:35" data-note="次に、この 24 時間で実際に何を作ったか。週末の約 24 時間半、指示出しと動作確認以外はほぼ離席しつつ、30 セッション・人間の発話は 109 ターンで計 20 本の PR をマージした。ここで前提として大事なのは、いきなり丸投げしたのではなく、最初にロードマップ的な親 Issue と Sub-issues を作らせて粒度を小さく切り、1 Issue = 1 セッションで回した点。作ったのは 2 つ。①昔 Swift 1〜2 で iOS を少し触った程度で現行バージョンは詳しくない macOS / Swift で作った耳コピ支援アプリ phaslit、②開発中のスリープ切断ペインから生まれた自作プラグイン集 agent-toolkit。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">実験対象：Issue を小さく切り、24 時間で 2 つ作った</h2>
+
+          <div class="grid grid-cols-12 gap-5 mt-4 items-stretch">
+            <div class="col-span-2 s-card rounded-2xl py-4 px-4 text-center flex flex-col justify-center">
+              <div class="text-4xl font-extrabold text-indigo-600">30</div>
+              <div class="text-lg font-bold mt-1">セッション</div>
+            </div>
+            <div class="col-span-2 s-card rounded-2xl py-4 px-4 text-center flex flex-col justify-center">
+              <div class="text-4xl font-extrabold text-emerald-600">109</div>
+              <div class="text-lg font-bold mt-1">人間の発話</div>
+            </div>
+            <div class="col-span-2 s-card-accent rounded-2xl py-4 px-4 text-center flex flex-col justify-center">
+              <div class="text-4xl font-extrabold text-indigo-700">20</div>
+              <div class="text-lg font-bold text-indigo-950 mt-1">マージ PR</div>
+            </div>
+            <div class="col-span-6 s-card-decision rounded-2xl py-4 px-6 flex items-center">
+              <p class="text-xl font-extrabold text-indigo-950 leading-snug">
+                前提：ロードマップ Issue と Sub-issues を作らせて粒度を小さくし、<b>1 Issue = 1 セッション</b>で回した
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-7 my-auto">
+            <div class="s-card rounded-2xl p-7 flex flex-col justify-between h-[255px]">
+              <div class="flex items-center justify-between">
+                <span class="mono text-3xl font-extrabold">① phaslit</span>
+                <span class="mono text-base font-bold px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800">14 PR · v0.1.0</span>
+              </div>
+              <p class="text-[22px] font-bold leading-snug">
+                不慣れな macOS / 現行 Swift で作った<br />耳コピ支援（ステレオ定位抽出）アプリ
+              </p>
+              <p class="text-lg s-muted">非 AI の音声信号処理・単体テスト 68 件・自動リリース</p>
+            </div>
+
+            <div class="s-card rounded-2xl p-7 flex flex-col justify-between h-[255px]">
+              <div class="flex items-center justify-between">
+                <span class="mono text-3xl font-extrabold">② agent-toolkit</span>
+                <span class="mono text-base font-bold px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800">6 PR · 稼働中</span>
+              </div>
+              <p class="text-[22px] font-bold leading-snug">
+                開発中のペインから生まれた<br />自作エージェントプラグイン集
+              </p>
+              <p class="text-lg s-muted">実行時ゼロ依存・<span class="mono">agy / APM</span> 配布対応</p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">03 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 4: AGENDA & THESIS FIRST (3 CHAPTERS)
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:30" data-note="単なる『Antigravity の使い方』や『Claude Code との違い』だけでは価値が薄いので、この 24 時間の試行錯誤から見えた『業務にも持ち帰れる 3 つの視点』に絞って話します。①任せ方と開発環境：何を考え、どう権限や環境を広げたか。②品質と介入：どこを割り切り、どこを人間が握ったか。③ハーネスと境界線：ルール設計と個人・業務の線引き。それぞれ『何を思い → どう判断し → どうなったか』で振り返ります。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">本題：24 時間の試行錯誤から見えた 3 つの視点</h2>
 
           <div class="space-y-6 my-auto">
-            <p class="text-2xl font-medium text-indigo-300">
-              単なる「ツール紹介」ではなく、業務に持ち帰る判断軸を探して
-            </p>
-            <h1 class="text-[54px] font-extrabold leading-[1.18] tracking-tight text-white">
-              個人開発で Antigravity を 24時間使い倒して<br />
-              見えた <span class="text-indigo-300">AI への「任せ方」と「境界線」</span>
-            </h1>
+            <div class="s-card-accent rounded-2xl px-9 py-7 flex items-center gap-8">
+              <div class="mono text-5xl font-extrabold text-indigo-600 shrink-0 w-16">01</div>
+              <div class="text-[28px] font-extrabold text-indigo-950 leading-snug">
+                権限・停止条件・開発環境をどう広げたか
+              </div>
+            </div>
+
+            <div class="s-card-good rounded-2xl px-9 py-7 flex items-center gap-8">
+              <div class="mono text-5xl font-extrabold text-emerald-600 shrink-0 w-16">02</div>
+              <div class="text-[28px] font-extrabold text-emerald-950 leading-snug">
+                詳しくない領域の品質と介入ラインをどう引いたか
+              </div>
+            </div>
+
+            <div class="s-card-warn rounded-2xl px-9 py-7 flex items-center gap-8">
+              <div class="mono text-5xl font-extrabold text-amber-600 shrink-0 w-16">03</div>
+              <div class="text-[28px] font-extrabold text-amber-950 leading-snug">
+                ハーネス設計と境界線を業務へどう持ち帰るか
+              </div>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between pt-6 border-t border-slate-700/80 text-slate-300 text-lg">
-            <span>全30セッション実ログ分析 × 開発体験・品質・ハーネス運用のリアル</span>
-            <span class="mono text-sm text-slate-400">01 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">04 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 2: 24 HOURS IN 3 NUMBERS
+             SLIDE 5: CHAPTER 1 DIVIDER
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="まず結果から。仕事で Claude Code に慣れてきたので個人でも何か創作しようと思い、日本語の自然さと好奇心で Antigravity（Gemini 4 Neon）を選択。週末の約24時間半、指示出しと動作確認以外はほぼ離席しつつ、30セッション・人間からの発話は109ターンで、計20本のPRをマージした。できたのは2つ：①未経験の macOS/Swift で作った耳コピ支援（定位抽出）アプリ Phaslit の v0.1.0 リリース、②運用ペインから生まれた自作プラグイン集 agent-toolkit。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">01 · Result</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">24時間、ほぼ離席しながら 20 PR マージした</h2>
+        <section class="slide slide-chapter justify-between" data-time="0:06" data-note="第1章です。最初は承認クリックだらけで張り付いていた状態から、何を考えて権限・停止条件・開発環境を整えていったか、3つの判断と結果を話します。">
+          <div class="my-auto space-y-6">
+            <div class="mono text-[72px] font-extrabold leading-none text-indigo-300/80">01</div>
+            <h2 class="text-[52px] font-extrabold leading-[1.22] text-white">
+              権限・停止条件・開発環境を<br />
+              どう広げたか
+            </h2>
           </div>
-
-          <!-- 3 Giant KPIs -->
-          <div class="grid grid-cols-3 gap-7 my-auto">
-            <div class="s-card rounded-2xl p-8 text-center">
-              <div class="text-[76px] font-extrabold leading-none text-indigo-600">30</div>
-              <div class="text-xl font-bold mt-3">セッション</div>
-              <div class="text-sm s-subtle mt-1">総ステップ 3,223 / コマンド 935回</div>
-            </div>
-            <div class="s-card rounded-2xl p-8 text-center">
-              <div class="text-[76px] font-extrabold leading-none text-emerald-600">109</div>
-              <div class="text-xl font-bold mt-3">人間の発話ターン</div>
-              <div class="text-sm s-subtle mt-1">実装 Issue は 1〜3 ターンで完走</div>
-            </div>
-            <div class="s-card-accent rounded-2xl p-8 text-center">
-              <div class="text-[76px] font-extrabold leading-none text-indigo-700">20</div>
-              <div class="text-xl font-bold text-indigo-950 mt-3">マージ済み PR</div>
-              <div class="text-sm text-indigo-800 mt-1">新規 2 リポ・v0.1.0 公開まで</div>
-            </div>
-          </div>
-
-          <!-- 2 Outputs Compact -->
-          <div class="grid grid-cols-2 gap-6">
-            <div class="s-card rounded-xl px-6 py-4 flex items-center justify-between">
-              <div>
-                <div class="text-xl font-extrabold mono">phaslit</div>
-                <div class="text-base s-muted mt-0.5">未経験の Swift で作った耳コピ支援アプリ</div>
-              </div>
-              <span class="mono text-sm font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">14 PR · v0.1.0</span>
-            </div>
-            <div class="s-card rounded-xl px-6 py-4 flex items-center justify-between">
-              <div>
-                <div class="text-xl font-extrabold mono">agent-toolkit</div>
-                <div class="text-base s-muted mt-0.5">運用ペインから生まれた自作プラグイン集</div>
-              </div>
-              <span class="mono text-sm font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 shrink-0">6 PR · 稼働中</span>
-            </div>
-          </div>
-
-          <div class="flex justify-between items-center pt-4 text-sm s-subtle">
-            <span>※ Claude Code 利用者が Gemini 4 Neon の日本語・気の利き方に惹かれて週末検証</span>
-            <span class="mono">02 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm text-indigo-200/80">05 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 3: PRODUCTIVITY INFLECTION POINT (MERGED PERMISSIONS)
+             SLIDE 6: CH1-1 PERMISSIONS (MOTIVATION -> DECISION -> OUTCOME)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:50" data-note="24時間の中で生産性が劇的に変わった転換点がある。前半は1 Issue = 1 セッションで回したものの、1会話あたり平均16.5回も承認クリックをしており、止まらないか Thinking も眺めていた。中盤で過去11会話の承認149回をサブエージェント3並列で集計させ、Sandbox は維持したまま上位コマンドだけ許可（swift 全体は任意コード実行できるので build/test のみ）、破壊的操作は deny、他人リポ保護は GEMINI.md に配置。直後から /goal で実装〜CI検証〜PRマージまで1ターンで離席完走するフェーズへ一気にシフトした。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">02 · Productivity &amp; Permissions</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">転換点：過去ログを分析させて権限を広げた</h2>
-          </div>
+        <section class="slide justify-between" data-time="0:45" data-note="1つ目、権限の見直し。前半は 1 会話あたり平均 16.5 回も承認クリックが発生してテンポが切れていた。ただ安全網である Sandbox を外すのは最終手段にしたい。そこで『感覚で許可を広げず、過去 11 会話のログを AI 自身に並列集計させて頻出上位だけを許可する』と判断した。swift 全体は任意実行できるので build/test に限定し、破壊操作は deny、他人リポ操作はルールで保護。結果、直後から /goal で 1 ターン離席完走へ移行し、進捗監視が激減した。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">承認疲れを、安全網を保ったままログ分析で解消した</h2>
 
-          <!-- 3-Step Flow -->
-          <div class="grid grid-cols-11 gap-3 items-center my-auto">
-            <div class="col-span-3 s-card rounded-2xl p-6 h-[300px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold s-subtle">BEFORE · 前半</span>
-                <h3 class="text-2xl font-extrabold mt-1.5">承認疲れと張り付き</h3>
-              </div>
-              <div>
-                <div class="text-5xl font-extrabold text-amber-600">16.5<span class="text-xl font-bold ml-1">回/会話</span></div>
-                <p class="text-base s-muted mt-2.5 leading-snug">都度クリック承認。<br />Draft PR 作成までを委譲。</p>
-              </div>
-            </div>
-
-            <div class="col-span-1 flex justify-center text-3xl font-bold s-subtle">→</div>
-
-            <div class="col-span-3 s-card-accent rounded-2xl p-6 h-[300px] flex flex-col justify-between ring-2 ring-indigo-500/40">
-              <div>
-                <span class="mono text-sm font-bold text-indigo-700">TURNING POINT</span>
-                <h3 class="text-2xl font-extrabold text-indigo-950 mt-1.5">AI 自身にログ集計</h3>
-              </div>
-              <div>
-                <div class="text-5xl font-extrabold text-indigo-700">149<span class="text-xl font-bold ml-1">回</span></div>
-                <p class="text-base text-indigo-900 mt-2.5 leading-snug">過去 11 会話を 3 並列分析。<br />Sandbox 維持で上位だけ許可。</p>
-              </div>
-            </div>
-
-            <div class="col-span-1 flex justify-center text-3xl font-bold s-subtle">→</div>
-
-            <div class="col-span-3 s-card-good rounded-2xl p-6 h-[300px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-emerald-700">AFTER · 後半</span>
-                <h3 class="text-2xl font-extrabold text-emerald-950 mt-1.5"><span class="mono">/goal</span> 離席完走</h3>
-              </div>
-              <div>
-                <div class="text-5xl font-extrabold text-emerald-700">1<span class="text-xl font-bold ml-1">ターン</span></div>
-                <p class="text-base text-emerald-900 mt-2.5 leading-snug">実装・異常系 CI・マージまで。<br />進捗を眺める時間が激減。</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Compact 3-Layer Policy Bar -->
-          <div class="grid grid-cols-3 gap-4 mt-4 text-sm">
-            <div class="s-card-good rounded-xl px-4 py-3 text-emerald-950">
-              <span class="mono text-xs font-bold text-emerald-700 block">ALLOW（頻出のみ）</span>
-              <span class="mono font-bold">gh / git / mise / swift build・test</span>
-            </div>
-            <div class="s-card-bad rounded-xl px-4 py-3 text-rose-950">
-              <span class="mono text-xs font-bold text-rose-700 block">DENY（破壊操作）</span>
-              <span class="mono font-bold">sudo / push --force / reset --hard</span>
-            </div>
-            <div class="s-card-accent rounded-xl px-4 py-3 text-indigo-950">
-              <span class="mono text-xs font-bold text-indigo-700 block">RULES（ソフト制御）</span>
-              <span class="font-bold">他人リポのリモート操作は事前確認必須</span>
-            </div>
-          </div>
-
-          <div class="flex justify-between items-center pt-3 text-sm s-subtle">
-            <span>※ <span class="mono">swift</span> 全体は任意実行リスクがあるため <span class="mono">build / test</span> に限定</span>
-            <span class="mono">03 / 12</span>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             SLIDE 4: DEEP DEBUGGING WITH STOP CONDITION (OPTION D)
-        ========================================================== -->
-        <section class="slide justify-between" data-time="0:50" data-note="AI の自律調査力が光った具体例。未経験の Swift 環境で、テストが約50%の確率でランダムに失敗する厄介な非決定的バグに遭遇した。ここで大事だったのは『原因がわからなかったら無理に進めず止めて。ユーザーの作業や判断が必須の場合も止めて良い』と明確な停止条件を添えて投げたこと。結果、エージェントは1ターン・208ステップかけて連続再現実験を繰り返し、『ビルド実行ごとにツールチェーン解決がランダムに揺れてマクロプラグイン引数が欠落している』というツールチェーン深層の根本原因を自力で特定。回避スクリプトの実装から複数回検証、PRマージまでやり切った。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">03 · Autonomous Debugging</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">「止める条件」を添えて任せたら、難バグを自力解明した</h2>
-          </div>
-
-          <!-- Prompt Guardrail Quote -->
-          <div class="s-card-accent rounded-2xl px-7 py-5 mt-5 flex items-center gap-5">
-            <span class="mono text-xs font-bold px-3 py-1.5 rounded bg-indigo-600 text-white shrink-0">指示に添えた停止条件</span>
-            <p class="text-xl font-bold text-indigo-950 leading-snug">
-              「原因がわからなかったら無理に進めず止めて。ユーザー判断が必須の場合も止めて良い」
-            </p>
-          </div>
-
-          <!-- Problem -> Investigation -> Resolution -->
-          <div class="grid grid-cols-3 gap-6 my-auto">
-            <div class="s-card-bad rounded-2xl p-6 h-[270px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold text-rose-700">現象（未経験領域）</span>
-              <div>
-                <div class="text-4xl font-extrabold text-rose-950">約 50%</div>
-                <p class="text-lg text-rose-900 mt-2 leading-snug">同じコマンドなのに<br />テストがランダムに失敗</p>
-              </div>
-            </div>
-
-            <div class="s-card rounded-2xl p-6 h-[270px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold s-subtle">自律調査（1ターン）</span>
-              <div>
-                <div class="text-4xl font-extrabold text-indigo-600">208<span class="text-xl ml-1">ステップ</span></div>
-                <p class="text-lg s-muted mt-2 leading-snug">連続再現でツールチェーン解決の非決定的な揺らぎを特定</p>
-              </div>
-            </div>
-
-            <div class="s-card-good rounded-2xl p-6 h-[270px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold text-emerald-700">結果</span>
-              <div>
-                <div class="text-3xl font-extrabold text-emerald-950">回避策 → PR マージ</div>
-                <p class="text-lg text-emerald-900 mt-2 leading-snug">複数回連続テスト通過を検証し、CI 込みで完走</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex justify-between items-center pt-3 text-sm s-subtle">
-            <span>※ 「仮説 → 連続再現 → 対策検証」は AI の強み。停止条件を渡すと未経験領域でも安心して任せられる</span>
-            <span class="mono">04 / 12</span>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             SLIDE 5: REMOTE CONTROL SLEEP -> PLUGIN & BACKPORT (DX)
-        ========================================================== -->
-        <section class="slide justify-between" data-time="0:50" data-note="実はいま紹介した 208 ステップのバグ調査、日本時間の深夜に Neon に任せて Remote Control で少し様子を見てから寝るつもりだった。ところが自作のスリープ防止フックを入れていたのに調査中に Mac がスリープして切断。翌日 AI に macOS の電源ログと会話ログを秒単位で突合させたところ、フック更新時の『旧終了→新起動』の一瞬の隙間でスリープしていたと判明。設定ファイルを毎回手貼りするのも面倒だったので、そのまま GitHub リポ（agent-toolkit）にしてプラグイン化。さらに CI チェック（shellcheck 等）を phaslit 側へ逆輸入する生産性ループまで回った。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">04 · Dev Environment & DX</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">離席運用のペインを、その場でツール化して循環させる</h2>
-          </div>
-
-          <!-- 3-Stage DX Loop -->
-          <div class="grid grid-cols-3 gap-6 my-auto">
-            <div class="s-card-warn rounded-2xl p-7 h-[370px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-amber-700">STEP 1 · ペイン発生</span>
-                <h3 class="text-2xl font-extrabold text-amber-950 mt-2">深夜 Remote Control 中に<br />Mac がスリープ切断</h3>
-              </div>
-              <p class="text-lg text-amber-900 leading-relaxed">
-                バグ調査を任せて寝るつもりが中断。<br />
-                フック更新の「一瞬の隙間」が原因と AI がログ突合で特定。
+          <div class="space-y-5 my-auto">
+            <!-- 1. Motivation (Low heat) -->
+            <div class="s-card rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold s-muted shrink-0 w-36">思ったこと</div>
+              <p class="text-[22px] leading-snug">
+                前半は <b>1 会話あたり 16.5 回</b>の承認クリックで張り付き。<br />
+                ただし安全網（Sandbox）を外すのは最終手段にしたい。
               </p>
             </div>
 
-            <div class="s-card-accent rounded-2xl p-7 h-[370px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-indigo-700">STEP 2 · 即プラグイン化</span>
-                <h3 class="text-2xl font-extrabold text-indigo-950 mt-2">ゼロ依存フックを<br /><span class="mono">agent-toolkit</span> 化</h3>
+            <!-- 2. Decision (HIGH HEAT - Main Focus) -->
+            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
+              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
+              <div class="space-y-2 text-indigo-950">
+                <p class="text-2xl font-extrabold leading-snug">
+                  過去 11 会話（承認 149 回）を AI 自身に 3 並列集計させ、上位だけ許可
+                </p>
+                <p class="text-xl text-indigo-900">
+                  <span class="mono font-bold">ALLOW</span>：gh / git / mise / swift build・test　｜　<span class="mono font-bold">DENY</span>：sudo / push -f / reset --hard　｜　他人リポ保護ルール
+                </p>
               </div>
-              <p class="text-lg text-indigo-900 leading-relaxed">
-                オーバーラップ差し替えへ改修。<br />
-                実機検証込みで <span class="mono text-base font-bold">agy plugin install</span> できる資産に。
-              </p>
             </div>
 
-            <div class="s-card-good rounded-2xl p-7 h-[370px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-emerald-700">STEP 3 · リポ間逆輸入</span>
-                <h3 class="text-2xl font-extrabold text-emerald-950 mt-2">品質チェックを<br />2 リポ間で相互還元</h3>
-              </div>
-              <p class="text-lg text-emerald-900 leading-relaxed">
-                <span class="mono text-base font-bold">phaslit</span> の CI・ガードを移植し、<br />
-                追加した検証（<span class="mono text-base">shellcheck</span> 等）を逆に本家へ戻す。
+            <!-- 3. Outcome (Success) -->
+            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
+              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
+                小さく切った Issue 単位で <span class="mono">/goal</span> による <b>1 ターン離席完走</b> へ移行
               </p>
             </div>
           </div>
 
-          <div class="flex justify-between items-center pt-4 text-sm s-subtle">
-            <span>※ 「設定ファイルの手貼りが面倒」という小さな不満が、再利用できる開発基盤に育った</span>
-            <span class="mono">05 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">06 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 6: VIBE CODING REALITY #1 (WHAT HUMAN CHECKED)
+             SLIDE 7: CH1-2 STOP CONDITION + DEEP DEBUGGING
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:50" data-note="ここからバイブコーディングのリアルな実態。未経験の Swift / Core Audio なので、実は Sources と Tests のコードはほとんど読んでいない。見ても妥当性が判断できないので、自分より詳しい AI に任せて前に進めることを優先した。その代わり人間がちゃんと握ったのは3つだけ：①実機での動作確認（毎回聴いて触った）、②CI やセキュリティチェックの実装（普段の仕事でも組むサプライチェーン対策の最低限）、③Issue の『目的』。PR本文や Issue 詳細は斜め読み。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">05 · Vibe Coding #1</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">コードはほぼ未読。人間が握ったのは 3 点だけ</h2>
-          </div>
+        <section class="slide justify-between" data-time="0:45" data-note="2つ目、難バグ調査での停止条件。詳しくない現行 Swift 環境でテストが約50%の確率でランダムに失敗するバグに当たった。ここで懸念したのは2つ：原因がわからないまま検証を繰り返してトークンを無駄遣いすること、そして無理やり通そうとして技術的負債になるトリッキーな実装をされること。だから『原因不明なら無理に進めず止めて、ユーザー判断が必須なら止めて良い』と停止条件を添えて投げた。結果、1ターン・208ステップの連続再現で『ビルド起動ごとにツールチェーン指定がランダムに変わり、テスト用マクロのパスが欠落する環境バグ（Swift 6.4 系 × CLT 単体）』を特定し、パスを明示する回避スクリプトで PR マージまで完走した。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">無駄遣いと負債を防ぐ「停止条件」で難バグを任せた</h2>
 
-          <div class="grid grid-cols-2 gap-8 my-auto items-stretch">
-            <!-- Checked -->
-            <div class="s-card-good rounded-2xl p-8 flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-emerald-700">人間がしっかり握ったもの</span>
-                <ul class="mt-6 space-y-6 text-2xl font-bold text-emerald-950">
-                  <li class="flex items-start gap-4">
-                    <span class="text-emerald-600">01</span>
-                    <div>実機での動作確認<span class="block text-base font-normal text-emerald-900/80 mt-1">どう形になるか都度触って確認</span></div>
-                  </li>
-                  <li class="flex items-start gap-4">
-                    <span class="text-emerald-600">02</span>
-                    <div>CI・セキュリティチェック<span class="block text-base font-normal text-emerald-900/80 mt-1">サプライチェーン対策＋機械的ガード</span></div>
-                  </li>
-                  <li class="flex items-start gap-4">
-                    <span class="text-emerald-600">03</span>
-                    <div>Issue の「目的」<span class="block text-base font-normal text-emerald-900/80 mt-1">方向性のズレだけを監視</span></div>
-                  </li>
-                </ul>
-              </div>
+          <div class="space-y-5 my-auto">
+            <!-- 1. Motivation -->
+            <div class="s-card-bad rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-rose-800 shrink-0 w-36">懸念したこと</div>
+              <p class="text-[22px] text-rose-950 leading-snug">
+                約 50% で落ちる非決定的テスト失敗に遭遇。<br />
+                <b>①原因不明のままトークンを浪費する　②技術的負債になるトリッキーな実装</b> を避けたい。
+              </p>
             </div>
 
-            <!-- Skipped -->
-            <div class="s-card-warn rounded-2xl p-8 flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-amber-700">ほぼ読まずに任せたもの</span>
-                <div class="mt-6 space-y-6">
-                  <div>
-                    <div class="mono text-3xl font-extrabold text-amber-950">Sources/ · Tests/</div>
-                    <p class="text-xl text-amber-900 mt-2 leading-relaxed">
-                      未経験領域で見ても判断がつかない。<br />
-                      <b>自分より詳しい AI に任せて前進を優先。</b>
-                    </p>
-                  </div>
-                  <div class="pt-5 border-t border-amber-200">
-                    <div class="text-xl font-bold text-amber-950">PR 本文・Issue 詳細</div>
-                    <p class="text-base text-amber-900/85 mt-1">目的からズレていない前提で斜め読み。</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex justify-between items-center pt-4 text-sm s-subtle">
-            <span>※ 構造のリファクタや品質ゲートの強化（カバレッジ可視化・悪化防止）は後から検査する方針</span>
-            <span class="mono">06 / 12</span>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             SLIDE 7: VIBE CODING REALITY #2 (TESTS != DONE)
-        ========================================================== -->
-        <section class="slide justify-between" data-time="0:55" data-note="では、そのバイブコーディングで実機を聴いてみてどうだったか？ここが一番リアルな教訓。単体テスト 68 件すべてグリーン、v0.1.0 リリースまで通った。実際、Center 抽出（Width 1.0）や Mid キャンセルの Cut はうまく効いた。しかし本命だった『L/R 振り切りの Isolate』は想定と違って全然抜けなかった。左右で同じリズムを刻むエレキギターの曲だと主要成分がキャンセルされているのかもしれない。つまり『AI が書いたテスト全通 ≠ ユーザー体験の完成』。だからこそ実機確認と品質ゲートの仕組み化が欠かせない。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">06 · Vibe Coding #2</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">現実：「単体テスト 68 件パス ≠ 聴感上の完成」</h2>
-          </div>
-
-          <div class="grid grid-cols-2 gap-8 my-auto">
-            <div class="s-card-good rounded-2xl p-8 flex flex-col justify-between h-[330px]">
-              <span class="mono text-sm font-bold text-emerald-700">✓ 実機でうまく動いた</span>
-              <ul class="space-y-5 text-2xl font-bold text-emerald-950">
-                <li>• <span class="mono">Isolate</span> (Center)<span class="block text-base font-normal text-emerald-900/80 mt-1"><span class="mono">Width 1.0</span> でほぼ狙い通り抽出</span></li>
-                <li>• <span class="mono">Cut</span> (Mid 除去)<span class="block text-base font-normal text-emerald-900/80 mt-1">Side 成分がくっきり聴こえる</span></li>
-              </ul>
+            <!-- 2. Decision (HIGH HEAT) -->
+            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
+              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
+              <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
+                「原因がわからなかったら無理に進めず止めて。<br />
+                ユーザー判断が必須の場合も止めて良い」と停止条件を明示して委譲
+              </p>
             </div>
 
-            <div class="s-card-bad rounded-2xl p-8 flex flex-col justify-between h-[330px]">
-              <span class="mono text-sm font-bold text-rose-700">✗ 想定と違った（未達）</span>
-              <div class="space-y-4">
-                <div class="text-3xl font-extrabold text-rose-950 leading-snug">
-                  <span class="mono">Isolate</span> の L/R 振り切りが<br />全然抜き出せていない
-                </div>
-                <p class="text-lg text-rose-900/85 leading-relaxed">
-                  左右で同リズムのギター曲では周波数が似てキャンセルされた可能性。
+            <!-- 3. Outcome -->
+            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
+              <div class="space-y-1 text-emerald-950">
+                <p class="text-[22px] font-extrabold leading-snug">
+                  <b>1 ターン・208 ステップ</b>で根本原因を特定 → 回避策で PR マージまで完走
+                </p>
+                <p class="text-lg text-emerald-900">
+                  原因：ビルド起動ごとにツールチェーン指定がランダムに揺れ、テスト用マクロのパスが欠落する環境バグ
                 </p>
               </div>
             </div>
           </div>
 
-          <div class="s-card-accent rounded-xl px-6 py-4 text-xl font-bold text-indigo-950 text-center">
-            ドメイン品質は自動テストだけでは保証しきれない → 実機検証 ＋ 品質ゲートの悪化防止が次の課題
-          </div>
-
-          <div class="flex justify-between items-center pt-3 text-sm s-subtle">
-            <span>※ テストカバレッジの可視化や品質ゲートを足し、より安心して任せられる状態を目指す</span>
-            <span class="mono">07 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">07 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 8: HARNESS DESIGN
+             SLIDE 8: CH1-3 TURN FRICTION INTO TOOLING
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:55" data-note="業務の CLAUDE.md 運用にも直結するハーネス設計の話。今回は最初から『自動メモリを OFF』にした。理由は Claude のように暗黙的にメモリが増え続けると、過剰なハーネスプロンプトとして高性能モデルのパワーを削いでしまうのを避けたかったから。GEMINI.md は『人間と AI が開発スタイルを共有する場所』と位置づけ、0行から始めて摩擦が起きた瞬間だけ追記（開始5分でお世辞トーンを封鎖したり、test/docs のコミット粒度を調整したり）し、約35行に維持。さらに想定モデル名と最終見直し日を書き、上位モデル移行時に欠点補正ルールを断捨離できる設計にした。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">07 · Harness Design</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">ハーネスは薄く保ち、モデル進化で断捨離する</h2>
-          </div>
+        <section class="slide justify-between" data-time="0:45" data-note="3つ目、離席運用のペインをその場でツール化した判断。前提として、標準のスリープ防止はアプリ起動中ずっと効いてしまうため、最初から『エージェント実行中だけ caffeinate でスリープ防止する自作フック』を設定済みだった。ところが、さきほどの 208 ステップの深夜調査を Remote Control で様子見して寝ようとしたところ Mac がスリープして切断。さらに保護境界のせいで、フック修正のたびに全文をチャットへ手貼りするのが面倒だった。そこでローカル直置きをやめ、AI に原因を突き止めさせた上で GitHub リポ（agent-toolkit）としてプラグイン化。結果、実行時ゼロ依存で実稼働し、2 リポ間で品質チェックを相互に逆輸入する循環が生まれた。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">離席運用の不満を放置せず、再利用できる基盤にした</h2>
 
-          <div class="grid grid-cols-3 gap-6 my-auto">
-            <div class="s-card-accent rounded-2xl p-7 h-[360px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-indigo-700">PRINCIPLE 1</span>
-                <h3 class="text-2xl font-extrabold text-indigo-950 mt-2">自動メモリは OFF</h3>
-              </div>
-              <p class="text-lg text-indigo-900 leading-relaxed">
-                暗黙に増え続けた記憶が<b>過剰なハーネス</b>になり、高性能モデルの力を削ぐのを防ぐ。
+          <div class="space-y-5 my-auto">
+            <!-- 1. Motivation -->
+            <div class="s-card-warn rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-amber-800 shrink-0 w-36">前提と不満</div>
+              <p class="text-[22px] text-amber-950 leading-snug">
+                <b>実行中だけ効く自作スリープ防止フックを入れていたのに</b>、先の深夜調査中にスリープ切断。<br />
+                さらに修正のたびにフック全文をチャットへ手貼りするのが面倒。
               </p>
             </div>
 
-            <div class="s-card rounded-2xl p-7 h-[360px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold s-subtle">PRINCIPLE 2</span>
-                <h3 class="text-2xl font-extrabold mt-2">「スタイル共有」に絞る</h3>
-              </div>
-              <p class="text-lg s-muted leading-relaxed">
-                0 行から摩擦の瞬間だけ追記し<b>約 35 行</b>。<br />
-                手順書は <span class="mono text-base font-bold">Skills</span> へ分離。
+            <!-- 2. Decision (HIGH HEAT) -->
+            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
+              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
+              <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
+                AI に電源ログ突合で原因（フック更新時の旧終了→新起動の隙間）を特定させ、<br />
+                ローカル直置きをやめて <span class="mono">agent-toolkit</span> としてプラグイン化
               </p>
             </div>
 
-            <div class="s-card-good rounded-2xl p-7 h-[360px] flex flex-col justify-between">
-              <div>
-                <span class="mono text-sm font-bold text-emerald-700">PRINCIPLE 3</span>
-                <h3 class="text-2xl font-extrabold text-emerald-950 mt-2">モデル名と棚卸し日</h3>
-              </div>
-              <p class="text-lg text-emerald-900 leading-relaxed">
-                想定モデルを明記。<br />
-                上位モデル移行時に<b>欠点補正の制約を捨てる</b>。
+            <!-- 3. Outcome -->
+            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
+              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
+                ゼロ依存で実稼働 ＋ <span class="mono">phaslit</span> と品質チェックを相互に逆輸入する循環へ
               </p>
             </div>
           </div>
 
-          <div class="flex justify-between items-center pt-4 text-sm s-subtle">
-            <span>※ 例：開始 5 分で「大げさな褒め方」を即ルール封鎖／「改修に伴う test・docs は同一コミット」へ調整</span>
-            <span class="mono">08 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">08 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 9: WHEN HUMAN INTERVENES (SPEC REVERSAL)
+             SLIDE 9: CHAPTER 2 DIVIDER
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:50" data-note="AI の提案をどこで受け入れ、どこで疑うか。専門外の技術選定（Core Audio Process Tap や STFT）は素直に採用しつつ、好みや依存ポリシー（Renovate 却下、ローカルタグ push 却下）は人間が止めた。一番象徴的だったのがこの GitHub Actions の事例。GITHUB_TOKEN 自動作成 PR の CI について、AI は『仕様上イベントが発火しない』と断言した。ただ、承認待ちで発火する仕様はわりと最近追加されたものだったので、人間が知っていた最新仕様を伝えて実機検証させたところ、本当に起動成功してドキュメントごと修正できた。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">08 · Human Intervention</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">AI の「仕様上無理」を、最新仕様 × 実測で覆した</h2>
+        <section class="slide slide-chapter-2 justify-between" data-time="0:06" data-note="第2章です。詳しくない現行 Swift 領域で AI に実装を任せる中で、何を考えてどこを割り切り、どこで人間が介入すべきだと判断したか、3つの実録を話します。">
+          <div class="my-auto space-y-6">
+            <div class="mono text-[72px] font-extrabold leading-none text-emerald-300/80">02</div>
+            <h2 class="text-[52px] font-extrabold leading-[1.22] text-white">
+              詳しくない領域の品質と介入ラインを<br />
+              どう引いたか
+            </h2>
           </div>
-
-          <!-- Dramatic Reversal Comparison -->
-          <div class="grid grid-cols-11 gap-4 items-center my-auto">
-            <div class="col-span-5 s-card-bad rounded-2xl p-8 h-[330px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold text-rose-700">AI の断言（古い前提）</span>
-              <p class="text-2xl font-extrabold text-rose-950 leading-snug">
-                「<span class="mono text-xl">GITHUB_TOKEN</span> 作成 PR は<br />
-                仕様上 CI イベントが発火せず、<br />
-                Close / Reopen が必須です」
-              </p>
-              <span class="text-sm text-rose-900/80">モデルが最近の仕様変更を未認知</span>
-            </div>
-
-            <div class="col-span-1 flex justify-center text-3xl font-extrabold text-amber-600">VS</div>
-
-            <div class="col-span-5 s-card-good rounded-2xl p-8 h-[330px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold text-emerald-700">人間の介入 → 実機検証</span>
-              <p class="text-2xl font-extrabold text-emerald-950 leading-snug">
-                「承認待ちで実行許可<br />
-                できるのでは？」と指摘 →<br />
-                実測で <span class="mono text-xl">Approve &amp; run</span> 成功
-              </p>
-              <span class="text-sm text-emerald-900/80">ワークフロー案内と README を即修正</span>
-            </div>
-          </div>
-
-          <div class="s-card-warn rounded-xl px-6 py-4 text-xl font-bold text-amber-950 text-center">
-            専門外の技術案は任せる ／ モデルのカットオフ以降の最新仕様と運用ポリシーは人間が補う
-          </div>
-
-          <div class="flex justify-between items-center pt-3 text-sm s-subtle">
-            <span>※ 他にも Renovate 導入やローカルからのタグ push 等、依存・運用ポリシーに合わない提案は却下</span>
-            <span class="mono">09 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm text-emerald-200/80">09 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 10: PERSONAL VS WORK BOUNDARY
+             SLIDE 10: CH2-1 VIBE CODING (NO ROMANTICIZING)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:55" data-note="今回の個人開発と、普段の業務のチーム開発でどう線引きしているか。個人開発はステークホルダーがいないので、自分が許せるなら /goal で自動マージまで進めて実験できる。一方、仕事では自分本位には進められず、特に DB やインフラなど『後から変更しにくい領域』は人間が慎重に設計する必要がある。そのため仕事では『コミット完了まで AI → 人間判断で改善 → PR オープンまで AI』というスタイルをとっている。ただ両方に共通するのは、AI でリファクタのコストが激減したので、取り返しのつくコード品質は後から整理しようというマインド。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">09 · Personal vs Work</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">「取り返しがつくか」で、AI への委譲の深さを変える</h2>
+        <section class="slide justify-between" data-time="0:45" data-note="第2章の1つ目、不慣れな言語コードとの向き合い方。最初に明確にしておきたいのは、コードを読まないことを美化するつもりはない。理想を言えばコードを読めた上で受け入れるか、AI に説明させて納得して受け入れるべき。ちなみに Swift は全くの未経験ではなく、昔 Swift 1〜2 時代に iOS の個人開発を少し触ったことはあるが、現行バージョンは詳しくない。そこでコード精読は一旦割り切って前進を優先する代わりに、自分が確実に判断できる 3 点――毎回の実機動作確認、CI・セキュリティチェック、Issue の目的――を握った。ここで感じたのは、テストの概念は言語やアーキテクチャを問わず共通なので、『何をテスト・CI で守るか』を判断できる点はエンジニアならではの強みになるということ。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">詳しくないコードは割り切り、判断できる 3 点を握った</h2>
+
+          <div class="space-y-5 my-auto">
+            <!-- 1. Stance / Premise -->
+            <div class="s-card-warn rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-amber-800 shrink-0 w-36">前提の考え</div>
+              <p class="text-[22px] text-amber-950 leading-snug">
+                <b>コードを読まないことを美化するつもりはない。</b><br />
+                理想は読めた上で受け入れるか、AI に説明させて受け入れるべき。
+              </p>
+            </div>
+
+            <!-- 2. Decision (HIGH HEAT) -->
+            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
+              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">今回の判断</div>
+              <div class="space-y-2 text-indigo-950">
+                <p class="text-2xl font-extrabold leading-snug">
+                  現行 Swift（<span class="mono">Sources/・Tests/</span>）は詳しくないため前進を優先し、検証できる 3 点を握った
+                </p>
+                <p class="text-xl text-indigo-900 font-bold">
+                  ① 毎回の実機動作確認　　② CI・セキュリティチェック　　③ Issue の目的
+                </p>
+              </div>
+            </div>
+
+            <!-- 3. Outcome & Insight -->
+            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">気づき</div>
+              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
+                テストの概念は言語・アーキテクチャを問わず共通 → <b>「何を守らせるか」の判断はエンジニアの強み</b>になる
+              </p>
+            </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-8 my-auto">
-            <div class="s-card rounded-2xl p-8 h-[330px] flex flex-col justify-between">
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">10 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 11: CH2-2 HANDS-ON REALITY (TESTS != DONE)
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:45" data-note="2つ目、その実機確認を続けたからこそ見えた現実。phaslit はステレオ楽曲から『中央のボーカルだけ』や『左に振られたギターだけ』など、特定の位置の音を抜き出したり消したりする耳コピ支援アプリ。単体テスト 68 件すべてパスして v0.1.0 を公開し、実際に楽曲を流して聴いてみた。すると、中央の音の抽出（幅を広げたとき）や、中央を消して左右の楽器を聴きやすくする機能はうまく動いた。ところが本命だった『左だけ・右だけの楽器を抜き出す機能』は全然抜けていなかった。AI が書いたテストが全通しても体験品質は保証しきれない。実機検証に加えて、カバレッジ可視化や品質ゲートの悪化防止を足す必要があると判断した。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">実機で聴いて判明：「単体テスト 68 件パス ≠ 完成」</h2>
+
+          <div class="grid grid-cols-2 gap-7 mt-5">
+            <div class="s-card-good rounded-2xl p-7 flex flex-col justify-between h-[285px]">
+              <div class="text-xl font-extrabold text-emerald-800">実機でうまく動いた（ステレオ音源の分離）</div>
+              <ul class="space-y-4 text-[22px] font-extrabold text-emerald-950 leading-snug">
+                <li>• <b>中央の音（ボーカル等）の抽出</b>：幅を広げれば良好</li>
+                <li>• <b>中央の音を除去</b>：左右の楽器がくっきり聴こえる</li>
+              </ul>
+            </div>
+
+            <div class="s-card-bad rounded-2xl p-7 flex flex-col justify-between h-[285px]">
+              <div class="text-xl font-extrabold text-rose-800">実機で発覚した未達</div>
+              <div class="space-y-3 my-auto">
+                <div class="text-[28px] font-extrabold text-rose-950 leading-snug">
+                  本命の「左だけ・右だけ」の<br />楽器抽出が全然できない
+                </div>
+                <p class="text-lg text-rose-900/90">左右で同リズムを弾くギター曲では、音が似て打ち消し合った可能性</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Decision (HIGH HEAT) -->
+          <div class="s-card-decision rounded-2xl px-8 py-6 my-auto flex items-center gap-8">
+            <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">得た判断</div>
+            <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
+              AI のテスト全通だけでは体験品質を守れない。<br />
+              実機確認 ＋ カバレッジ可視化・品質ゲートの悪化防止を足す必要がある。
+            </p>
+          </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">11 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 12: CH2-3 HUMAN INTERVENTION ON LATEST SPEC
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:45" data-note="3つ目、AI の断言にいつ人間が介入するか。専門外の実装案は任せた一方、GITHUB_TOKEN 自動作成 PR の CI 起動について AI が『仕様上イベントが発火しない（Close/Reopen 必須）』と断言した場面があった。ただ、承認待ちで pull_request トリガーが発火するのはわりと最近追加された GitHub Actions の仕様だと自分が知っていた。モデルが認知していない最新情報なら人間が教えて試させるのが妥当と判断し実機検証させたところ、Approve and run で起動成功。ワークフロー案内と README を修正できた。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">AI が知らない「最新仕様」は人間が教えて実測させる</h2>
+
+          <div class="space-y-5 my-auto">
+            <!-- 1. AI Claim -->
+            <div class="s-card-bad rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-rose-800 shrink-0 w-36">AI の断言</div>
+              <p class="text-[22px] text-rose-950 leading-snug">
+                「<span class="mono font-bold">GITHUB_TOKEN</span> 作成 PR は仕様上 CI が発火せず、Close / Reopen が必須です」
+              </p>
+            </div>
+
+            <!-- 2. Decision (HIGH HEAT) -->
+            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
+              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
+              <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
+                承認待ち発火は<b>比較的最近の GitHub Actions 仕様</b>。<br />
+                モデル未認知の最新情報は人間が教え、実機検証させるのが妥当と指摘
+              </p>
+            </div>
+
+            <!-- 3. Outcome -->
+            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
+              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
+                実測で <span class="mono">Approve &amp; run</span> 起動を確認 → ワークフロー案内と README を即修正
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">12 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 13: CHAPTER 3 DIVIDER
+        ========================================================== -->
+        <section class="slide slide-chapter-3 justify-between" data-time="0:06" data-note="最後の第3章です。ここまでの個人開発の試行錯誤を、普段の業務（Claude Code 環境）にどう持ち帰るか。ハーネス設計・個人と業務の線引き・モデル肌感の3点を話します。">
+          <div class="my-auto space-y-6">
+            <div class="mono text-[72px] font-extrabold leading-none text-amber-300/80">03</div>
+            <h2 class="text-[52px] font-extrabold leading-[1.22] text-white">
+              ハーネス設計と境界線を<br />
+              業務へどう持ち帰るか
+            </h2>
+          </div>
+          <div class="flex justify-end">
+            <span class="mono text-sm text-amber-200/80">13 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 14: CH3-1 HARNESS DESIGN (MOTIVATION -> DECISION -> OUTCOME)
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:45" data-note="第3章の1つ目、ハーネス設計。仕事で Claude を使う中で、暗黙的にメモリが増え続けると過剰なハーネスプロンプトとして高性能モデルのパワーを削いでしまう懸念があった。そこで自動メモリは最初から OFF にし、GEMINI.md は『人間と AI が開発スタイルを共有するため』だけに使うと判断。現モデルの欠点を補うルールは極力減らし、想定モデル名と見直し日を明記して上位移行時に断捨離できる形にした。結果、摩擦の瞬間（お世辞封鎖やコミット粒度）だけ追記して約 35 行の薄い状態を維持できた。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">高性能モデルの力を削がないよう、ハーネスを薄く保つ</h2>
+
+          <div class="space-y-5 my-auto">
+            <!-- 1. Motivation -->
+            <div class="s-card-warn rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-amber-800 shrink-0 w-36">避けたかったこと</div>
+              <p class="text-[22px] text-amber-950 leading-snug">
+                暗黙的にメモリが増え続け、<b>過剰なハーネスプロンプトとして高性能モデルのパワーを削ぐ</b>こと。
+              </p>
+            </div>
+
+            <!-- 2. Decision (HIGH HEAT) -->
+            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
+              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
+              <div class="space-y-2 text-indigo-950">
+                <p class="text-2xl font-extrabold leading-snug">
+                  自動メモリは OFF。<span class="mono">GEMINI.md</span> は「開発スタイル共有」だけに絞る
+                </p>
+                <p class="text-xl text-indigo-900">
+                  想定モデル名と見直し日を明記し、上位モデル移行時に欠点補正ルールを断捨離
+                </p>
+              </div>
+            </div>
+
+            <!-- 3. Outcome -->
+            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
+              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
+              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
+                摩擦の瞬間だけ追記（お世辞封鎖・コミット粒度）し <b>約 35 行</b>を維持。手順書は <span class="mono">Skills</span> へ分離。
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">14 / 17</span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 15: CH3-2 PERSONAL VS WORK BOUNDARY
+        ========================================================== -->
+        <section class="slide justify-between" data-time="0:45" data-note="2つ目、個人開発と業務の線引き。個人開発はステークホルダーがいないから、進める中でチケットの内容を本来の目的から自分の裁量で柔軟に変えられるし、自分が許せるなら PR マージまで自動化できる。一方、仕事ではチケットの目的を勝手には変えられないし、DB やインフラなど後から変更しにくい領域は人間が慎重に設計する必要がある。だから業務では『コミット完了まで AI → 人間判断で改善 → PR オープンまで AI』という線引きにしている。ただ両方に共通するのは、AI でリファクタコストが激減したので、取り返しのつくコード品質は後から整理しようというマインド。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">「取り返しがつくか」で、個人と業務の委譲を変える</h2>
+
+          <div class="grid grid-cols-2 gap-8 mt-5">
+            <div class="s-card rounded-2xl p-8 h-[335px] flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <h3 class="text-2xl font-extrabold">個人開発</h3>
-                <span class="mono text-xs font-bold px-3 py-1 rounded-full s-pill">ステークホルダー不在</span>
+                <h3 class="text-3xl font-extrabold">個人開発</h3>
+                <span class="text-base font-bold px-3.5 py-1 rounded-full s-pill">ステークホルダー不在</span>
               </div>
-              <ul class="space-y-4 text-xl leading-snug">
+              <ul class="space-y-4 text-[21px] leading-snug">
+                <li>• チケットの目的や仕様を<b>自分の裁量で変えられる</b></li>
                 <li>• 自分が許せるなら <b>PR マージまで自動化</b></li>
-                <li>• バイブコーディングや権限拡大の実験場</li>
+                <li>• 権限拡大や自律完走の限界を試せる場</li>
               </ul>
-              <div class="text-sm s-subtle">やり直しコストが最小だからこそ限界を試せる</div>
             </div>
 
-            <div class="s-card-accent rounded-2xl p-8 h-[330px] flex flex-col justify-between">
+            <div class="s-card-decision rounded-2xl p-8 h-[335px] flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <h3 class="text-2xl font-extrabold text-indigo-950">業務のチーム開発</h3>
-                <span class="mono text-xs font-bold px-3 py-1 rounded-full bg-indigo-600 text-white">変更コスト重視</span>
+                <h3 class="text-3xl font-extrabold text-indigo-950">業務のチーム開発</h3>
+                <span class="text-base font-bold px-3.5 py-1 rounded-full bg-indigo-600 text-white">合意・変更コスト重視</span>
               </div>
-              <ul class="space-y-4 text-xl text-indigo-950 leading-snug">
-                <li>• <b>DB・インフラ</b>など変えにくい領域は慎重に設計</li>
-                <li>• <b>コミット完了 → 人間判断 → PR オープン</b>まで委譲</li>
+              <ul class="space-y-4 text-[21px] text-indigo-950 leading-snug font-bold">
+                <li>• チケット本来の目的を勝手には変えられない</li>
+                <li>• DB・インフラなど変えにくい領域は慎重に設計</li>
+                <li>• コミット → 人間判断で改善 → PR オープンまで委譲</li>
               </ul>
-              <div class="text-sm text-indigo-800">チーム合意と不可逆な設計を人間が守る</div>
             </div>
           </div>
 
-          <div class="s-card-good rounded-xl px-6 py-4 text-xl font-bold text-emerald-950 text-center">
-            共通マインド：AI でリファクタが安くなった → 取り返しのつくコード品質は後から整理する
+          <div class="s-card-good rounded-2xl px-8 py-5 my-auto text-center">
+            <p class="text-[23px] font-extrabold text-emerald-950">
+              共通マインド：AI でリファクタが安くなった → 取り返しのつくコード品質は後から整理する
+            </p>
           </div>
 
-          <div class="flex justify-between items-center pt-3 text-sm s-subtle">
-            <span>※ 「止める条件（原因不明や人間判断が必要なときは止める）」をプロンプトに添えるのも有効</span>
-            <span class="mono">10 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">15 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 11: HONEST COMPARISON WITH CLAUDE CODE (OPUS 5.5)
+             SLIDE 16: CH3-3 VS CLAUDE CODE (OPUS 5.5)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:55" data-note="普段 Claude Code（Opus 5.5）を使っている立場からの率直な生産性・肌感比較。良かった点は2つ：Gemini 4 Neon は Opus 5.5 より気が利いて計画力があり、何より出力される日本語が自然で『いわゆる Claude 語』がないこと。もし会社で使えるなら Claude 語の添削やバックログリファインメントを任せたいくらい。UI も Claude Desktop 似でとっつきやすい。気になった点も2つ：24時間の High effort 利用で Weekly limit が残り30%未満と消費が速いこと（Medium 運用を悩み中）、そして Hooks が別物（非互換）なので APM 等での管理が要ること。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">10 · vs Claude Code</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">Claude Code（Opus 5.5）と比べた率直な肌感</h2>
-          </div>
+        <section class="slide justify-between" data-time="0:40" data-note="3つ目、普段 Claude Code（Opus 5.5）を使っている立場から見た率直な肌感。強みは3つ：①日本語が極めて自然でいわゆる Claude 語がない、②Opus 5.5 より気が利いて計画力があり機能提案が素直に受け入れられ確認少なく前に進む、③もし会社で使えるなら Claude 語の添削やバックログリファインメントを任せたいくらい。一方の注意点も3つ：①週末 24 時間の High effort 利用で Weekly limit が残り 30% 未満（Medium 運用を検討中）、②GUI 英語・実行中スリープ防止不足・Hooks 非互換（APM＋命名規則で共存管理）、③初期の大げさな褒め方（ルールで即封鎖）や自身の UI・プラン仕様の誤案内。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">Claude Code（Opus 5.5）と比べた強みと注意点</h2>
 
           <div class="grid grid-cols-2 gap-8 my-auto">
-            <div class="s-card-good rounded-2xl p-8 h-[350px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold text-emerald-700">強み（Gemini 4 Neon / Desktop）</span>
-              <ul class="space-y-5 text-2xl font-bold text-emerald-950 leading-snug">
-                <li>• 日本語が極めて自然<span class="block text-base font-normal text-emerald-900/80 mt-1">「Claude 語」がない。確認少なく計画的に進む</span></li>
-                <li>• 業務で使えるなら？<span class="block text-base font-normal text-emerald-900/80 mt-1"><b>Claude 語の添削・バックログリファインメント</b>を任せたい</span></li>
+            <div class="s-card-good rounded-2xl p-7 h-[430px] flex flex-col justify-between">
+              <div class="text-2xl font-extrabold text-emerald-800">強み（Gemini 4 Neon / Desktop）</div>
+              <ul class="space-y-5 text-[21px] font-extrabold text-emerald-950 leading-snug">
+                <li>• 日本語が極めて自然<span class="block text-lg font-normal text-emerald-900/85 mt-0.5">いわゆる「Claude 語」がなくストレスがない</span></li>
+                <li>• 気が利き、計画力が高い<span class="block text-lg font-normal text-emerald-900/85 mt-0.5">Opus 5.5 より提案が素直に入り、確認少なく前に進む</span></li>
+                <li>• 業務で使えるなら？<span class="block text-lg font-normal text-emerald-900/85 mt-0.5"><b>Claude 語の添削・バックログリファインメント</b>を任せたい</span></li>
               </ul>
-              <span class="text-sm text-emerald-800">UI は Claude Desktop に似ており学習コストが低い</span>
             </div>
 
-            <div class="s-card-warn rounded-2xl p-8 h-[350px] flex flex-col justify-between">
-              <span class="mono text-sm font-bold text-amber-700">気になった点・制約</span>
-              <ul class="space-y-5 text-2xl font-bold text-amber-950 leading-snug">
-                <li>• Weekly Limit 残 30% 未満<span class="block text-base font-normal text-amber-900/85 mt-1">週末 24h（High effort）で消費。Medium 運用を検討中</span></li>
-                <li>• 細かい機能差と互換性<span class="block text-base font-normal text-amber-900/85 mt-1">GUI 英語・スリープ防止不足。Skills 共通だが <b>Hooks 非互換</b></span></li>
+            <div class="s-card-warn rounded-2xl p-7 h-[430px] flex flex-col justify-between">
+              <div class="text-2xl font-extrabold text-amber-800">現実的な制約・注意点</div>
+              <ul class="space-y-5 text-[21px] font-extrabold text-amber-950 leading-snug">
+                <li>• Weekly Limit 残 30% 未満<span class="block text-lg font-normal text-amber-900/85 mt-0.5">週末 24h（High effort）で消費。Medium 運用を検討中</span></li>
+                <li>• 機能差と Hooks 非互換<span class="block text-lg font-normal text-amber-900/85 mt-0.5">GUI 英語・スリープ防止不足。資産は APM＋命名規則で共存</span></li>
+                <li>• 過剰なお世辞と仕様の誤案内<span class="block text-lg font-normal text-amber-900/85 mt-0.5">初期の大げさな褒め方（ルールで封鎖）や自身 UI の誤認</span></li>
               </ul>
-              <span class="text-sm text-amber-800"><span class="mono">/insights</span> は無いがローカルログ解析で代替可能</span>
             </div>
           </div>
 
-          <div class="flex justify-between items-center pt-4 text-sm s-subtle">
-            <span>※ マルチエージェント共存は APM ＋ 命名プレフィックス（無印 / <span class="mono">agy-</span> / <span class="mono">claude-</span>）で整理</span>
-            <span class="mono">11 / 12</span>
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">16 / 17</span>
           </div>
         </section>
 
         <!-- =========================================================
-             SLIDE 12: TAKEAWAYS & CALL TO ACTION
+             SLIDE 17: SUMMARY & CALL TO ACTION
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:50" data-note="まとめです。単なる Antigravity の使い方ではなく、今日持ち帰ってほしいのはこの3つ。①ハーネスは薄く保ち、モデル進化で断捨離する（権限はログを見て段階的に広げる）。②取り返しのつくコードは任せて前に進め、変えにくい設計・最新仕様・実機検証を人間が握る。③最後に一番おすすめしたいこと：目の前の業務タスク以外にも、個人開発で AI を使ってみること。制約のない実験場で思い切り任せてみることで、業務に活かせる『自分なりの経験と判断軸』がきっと見つかります。ご清聴ありがとうございました。">
-          <div>
-            <span class="mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded s-pill">11 · Takeaways</span>
-            <h2 class="text-[40px] font-extrabold mt-2 tracking-tight">まとめ：業務に持ち帰る 3 つの判断軸</h2>
-          </div>
+        <section class="slide justify-between" data-time="0:40" data-note="まとめです。今日話した3つの判断軸を振り返ります。①権限・停止条件・環境はログと不満から段階的に広げる。②コード理解が理想だが、割り切るときは目的・実機・最新仕様を握る。③ハーネスは薄く保ち、『取り返しがつくか』で業務との境界を引く。ただし大事な前提として、ここまで AI に任せられる（特に薄いハーネスで回せる）のは、モデルの性能が高いからこそ成り立つ話です。最後にもう1つだけおすすめしたいこと：目の前の業務タスクの外でも、個人開発で AI を使ってみてください。制約のない実験場で試すことで、今のモデルでどこまで任せられるか『業務に活きる自分なりの判断軸』がきっと見つかります。ご清聴ありがとうございました。">
+          <h2 class="text-[40px] font-extrabold tracking-tight">まとめ：業務の外で試した実験が、業務の判断軸になる</h2>
 
-          <div class="grid grid-cols-3 gap-6 my-auto">
-            <div class="s-card-accent rounded-2xl p-7 h-[350px] flex flex-col justify-between">
-              <div class="mono text-4xl font-extrabold text-indigo-600">01</div>
-              <div>
-                <h3 class="text-2xl font-extrabold text-indigo-950 leading-snug">ハーネスは薄く、<br />権限はログで広げる</h3>
-                <p class="text-base text-indigo-900/85 mt-3 leading-relaxed">
-                  自動メモリに頼らずスタイル共有に絞り、世代交代で断捨離する。
-                </p>
-              </div>
+          <div class="grid grid-cols-3 gap-6 mt-4">
+            <div class="s-card-accent rounded-2xl p-6 h-[215px] flex flex-col justify-between">
+              <div class="mono text-3xl font-extrabold text-indigo-600">01</div>
+              <div class="text-[21px] font-extrabold text-indigo-950 leading-snug">権限・停止条件・環境は<br />ログと不満から広げる</div>
             </div>
 
-            <div class="s-card-good rounded-2xl p-7 h-[350px] flex flex-col justify-between">
-              <div class="mono text-4xl font-extrabold text-emerald-600">02</div>
-              <div>
-                <h3 class="text-2xl font-extrabold text-emerald-950 leading-snug">変えにくい核と<br />実機確認は人間が握る</h3>
-                <p class="text-base text-emerald-900/85 mt-3 leading-relaxed">
-                  取り返しのつくコードは任せ、設計・最新仕様・体験品質を守る。
-                </p>
-              </div>
+            <div class="s-card-good rounded-2xl p-6 h-[215px] flex flex-col justify-between">
+              <div class="mono text-3xl font-extrabold text-emerald-600">02</div>
+              <div class="text-[21px] font-extrabold text-emerald-950 leading-snug">割り切るなら<br />目的・実機・最新仕様を握る</div>
             </div>
 
-            <div class="s-card-warn rounded-2xl p-7 h-[350px] flex flex-col justify-between">
-              <div class="mono text-4xl font-extrabold text-amber-600">03</div>
-              <div>
-                <h3 class="text-2xl font-extrabold text-amber-950 leading-snug">業務の外でも<br />AI 開発を試してみる</h3>
-                <p class="text-base text-amber-900/85 mt-3 leading-relaxed">
-                  個人開発の実験が、業務に活きる「自分なりの判断軸」を作る。
-                </p>
-              </div>
+            <div class="s-card-warn rounded-2xl p-6 h-[215px] flex flex-col justify-between">
+              <div class="mono text-3xl font-extrabold text-amber-600">03</div>
+              <div class="text-[21px] font-extrabold text-amber-950 leading-snug">高性能モデルを前提に、<br />薄いハーネス＋取り返し基準</div>
             </div>
           </div>
 
-          <div class="flex justify-between items-center pt-4 text-sm s-subtle">
-            <span>※ このスライド自体も、Antigravity による過去ログ分析 ＋ 対話インタビューで作成</span>
-            <span class="mono">12 / 12</span>
+          <div class="s-card-decision rounded-2xl px-8 py-6 my-auto space-y-2">
+            <p class="text-[25px] font-extrabold text-indigo-950 leading-snug">
+              ここまで任せられる（特に薄いハーネスで回る）のは、高いモデル性能が前提。
+            </p>
+            <p class="text-[21px] text-indigo-900 leading-snug">
+              目の前の業務タスクの外でも AI 開発を試すことで、「今のモデルならどこまで任せられるか」の自分なりの判断軸が見つかる。
+            </p>
+          </div>
+
+          <div class="flex justify-end">
+            <span class="mono text-sm s-subtle">17 / 17</span>
           </div>
         </section>
 
@@ -833,7 +886,7 @@
         progressBar.style.width = `${((current + 1) / total) * 100}%`;
 
         const activeSlide = slides[current];
-        const t = activeSlide.dataset.time || '0:50';
+        const t = activeSlide.dataset.time || '0:45';
         timeBadge.textContent = `目安 ${t}`;
         notesTime.textContent = `スライド ${current + 1} · 配分目安 ${t}`;
         notesText.textContent = activeSlide.dataset.note || '';
