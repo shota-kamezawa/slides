@@ -4,17 +4,119 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>個人開発で Antigravity を 24時間使い倒して見えた「AI への任せ方と境界線」</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    /* =========================================================
+       Self-Contained Presentation Styles (Zero External CDN)
+       Works identically in Antigravity side-pane, offline browsers,
+       GitHub Pages, and headless Chrome PDF export.
+    ========================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--background, #e2e8f0);
+      color: var(--foreground, #0f172a);
+      user-select: none;
+    }
+    h1, h2, h3, p, ul, ol { margin: 0; }
+    ul { padding: 0; list-style: none; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+    /* Shell UI (Antigravity Side-Pane & Standalone Browser) */
+    .topbar {
+      height: 46px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border, #cbd5e1);
+      background: var(--card, #ffffff);
+      font-size: 12px;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .topbar-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--background, #f1f5f9);
+      border: 1px solid var(--border, #cbd5e1);
+      color: var(--muted-foreground, #475569);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      font-size: 12px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .btn:hover { opacity: 0.82; }
+    .btn-primary {
+      background: var(--primary, #4f46e5);
+      color: var(--primary-foreground, #ffffff);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .topbar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border, #cbd5e1);
+      margin: 0 2px;
+    }
+    .progress-track {
+      height: 2px;
+      width: 100%;
+      background: var(--border, #cbd5e1);
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary, #4f46e5);
+      transition: width 0.2s ease;
+    }
+
+    /* Stage & 16:9 Logical Scaler (1280x720) */
+    #stage-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow: hidden;
+    }
     .deck-viewport {
       position: relative;
       width: 100%;
@@ -24,7 +126,6 @@
       justify-content: center;
       overflow: hidden;
     }
-
     .slide-scaler {
       position: relative;
       width: 1280px;
@@ -33,6 +134,7 @@
       flex-shrink: 0;
     }
 
+    /* Slide Base */
     .slide {
       position: absolute;
       inset: 0;
@@ -40,113 +142,236 @@
       height: 720px;
       display: none;
       flex-direction: column;
-      padding: 54px 70px 40px;
-      border-radius: 14px;
+      justify-content: space-between;
+      padding: 54px 72px 38px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
     }
-
     .slide.active { display: flex; }
 
-    /* Light Presentation Canvas (Default) */
+    /* =========================================================
+       Presentation Palette: Refined Light (Default) & Dark Toggle
+       Unified Indigo primary (#4f46e5) + Restrained Semantic Accents
+    ========================================================== */
     .canvas-light .slide {
       background: #ffffff;
       color: #0f172a;
       border: 1px solid #e2e8f0;
     }
-    .canvas-light .slide-cover {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e1b4b 100%);
+    .canvas-light .slide-dark {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #1e1b4b 100%);
       color: #f8fafc;
       border: none;
     }
-    .canvas-light .slide-chapter {
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #1e293b 100%);
-      color: #f8fafc;
-      border: none;
-    }
-    .canvas-light .slide-chapter-2 {
-      background: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #0f172a 100%);
-      color: #f8fafc;
-      border: none;
-    }
-    .canvas-light .slide-chapter-3 {
-      background: linear-gradient(135deg, #451a03 0%, #78350f 55%, #1e293b 100%);
-      color: #f8fafc;
-      border: none;
-    }
-    .canvas-light .s-muted { color: #475569; }
-    .canvas-light .s-subtle { color: #64748b; }
-    .canvas-light .s-card { background: #f8fafc; border: 1px solid #e2e8f0; }
-    .canvas-light .s-card-decision { background: #eef2ff; border: 2px solid #6366f1; }
-    .canvas-light .s-card-accent { background: #eef2ff; border: 1px solid #c7d2fe; }
-    .canvas-light .s-card-good { background: #ecfdf5; border: 1px solid #a7f3d0; }
-    .canvas-light .s-card-warn { background: #fffbeb; border: 1px solid #fde68a; }
-    .canvas-light .s-card-bad { background: #fef2f2; border: 1px solid #fecaca; }
-    .canvas-light .s-divider { border-color: #e2e8f0; }
-    .canvas-light .s-pill { background: #e0e7ff; color: #3730a3; }
+    .canvas-light .t-muted { color: #475569; }
+    .canvas-light .t-subtle { color: #64748b; }
+    .canvas-light .t-accent { color: #4338ca; }
+    .canvas-light .t-good { color: #047857; }
+    .canvas-light .t-warn { color: #b45309; }
+    .canvas-light .t-bad { color: #be123c; }
+    .canvas-light .surf { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .canvas-light .surf-plain { background: #f8fafc; }
+    .canvas-light .surf-accent { background: #eef2ff; border: 1px solid #c7d2fe; }
+    .canvas-light .surf-decision { background: #eef2ff; border: 2px solid #4f46e5; }
+    .canvas-light .surf-good { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .canvas-light .surf-warn { background: #fffbeb; border: 1px solid #fde68a; }
+    .canvas-light .surf-bad { background: #fff1f2; border: 1px solid #fecdd3; }
+    .canvas-light .divider { border-color: #e2e8f0; }
+    .canvas-light .chip { background: #eef2ff; color: #3730a3; }
+    .canvas-light .chip-dark { background: #4f46e5; color: #ffffff; }
+    .canvas-light .chip-good { background: #dcfce7; color: #166534; }
+    .canvas-light .chip-muted { background: #f1f5f9; color: #334155; }
+    .canvas-light .svg-ink { color: #0f172a; }
+    .canvas-light .svg-muted { color: #64748b; }
+    .canvas-light .svg-panel { fill: #f8fafc; stroke: #cbd5e1; }
+    .canvas-light .svg-track { fill: #e2e8f0; }
 
-    /* Dark Presentation Canvas (Toggleable) */
     .canvas-dark .slide {
       background: #0f172a;
       color: #f1f5f9;
       border: 1px solid #1e293b;
     }
-    .canvas-dark .slide-cover {
-      background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #1e1b4b 100%);
+    .canvas-dark .slide-dark {
+      background: linear-gradient(135deg, #020617 0%, #0f172a 58%, #1e1b4b 100%);
       color: #f8fafc;
       border: 1px solid #312e81;
     }
-    .canvas-dark .slide-chapter {
-      background: linear-gradient(135deg, #0f172a 0%, #312e81 65%, #1e1b4b 100%);
-      color: #f8fafc;
-      border: 1px solid #4338ca;
-    }
-    .canvas-dark .slide-chapter-2 {
-      background: linear-gradient(135deg, #022c22 0%, #065f46 60%, #0f172a 100%);
-      color: #f8fafc;
-      border: 1px solid #047857;
-    }
-    .canvas-dark .slide-chapter-3 {
-      background: linear-gradient(135deg, #271204 0%, #78350f 60%, #0f172a 100%);
-      color: #f8fafc;
-      border: 1px solid #b45309;
-    }
-    .canvas-dark .s-muted { color: #cbd5e1; }
-    .canvas-dark .s-subtle { color: #94a3b8; }
-    .canvas-dark .s-card { background: #1e293b; border: 1px solid #334155; }
-    .canvas-dark .s-card-decision { background: rgba(79, 70, 229, 0.28); border: 2px solid #818cf8; }
-    .canvas-dark .s-card-accent { background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(129, 140, 248, 0.35); }
-    .canvas-dark .s-card-good { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.35); }
-    .canvas-dark .s-card-warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.35); }
-    .canvas-dark .s-card-bad { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.35); }
-    .canvas-dark .s-divider { border-color: #334155; }
-    .canvas-dark .s-pill { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
-    .canvas-dark .s-card-decision,
-    .canvas-dark .s-card-decision [class*="text-indigo-"],
-    .canvas-dark .s-card-accent,
-    .canvas-dark .s-card-accent [class*="text-indigo-"] { color: #e0e7ff !important; }
-    .canvas-dark .s-card-good,
-    .canvas-dark .s-card-good [class*="text-emerald-"] { color: #d1fae5 !important; }
-    .canvas-dark .s-card-warn,
-    .canvas-dark .s-card-warn [class*="text-amber-"] { color: #fef3c7 !important; }
-    .canvas-dark .s-card-bad,
-    .canvas-dark .s-card-bad [class*="text-rose-"] { color: #ffe4e6 !important; }
-    .canvas-dark [class*="border-indigo-200"],
-    .canvas-dark [class*="border-emerald-200"],
-    .canvas-dark [class*="border-amber-200"],
-    .canvas-dark [class*="border-rose-200"] { border-color: rgba(148, 163, 184, 0.25) !important; }
+    .canvas-dark .t-muted { color: #cbd5e1; }
+    .canvas-dark .t-subtle { color: #94a3b8; }
+    .canvas-dark .t-accent { color: #a5b4fc; }
+    .canvas-dark .t-good { color: #6ee7b7; }
+    .canvas-dark .t-warn { color: #fcd34d; }
+    .canvas-dark .t-bad { color: #fda4af; }
+    .canvas-dark .surf { background: #1e293b; border: 1px solid #334155; }
+    .canvas-dark .surf-plain { background: #1e293b; }
+    .canvas-dark .surf-accent { background: rgba(79, 70, 229, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); }
+    .canvas-dark .surf-decision { background: rgba(79, 70, 229, 0.28); border: 2px solid #818cf8; }
+    .canvas-dark .surf-good { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.38); }
+    .canvas-dark .surf-warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.38); }
+    .canvas-dark .surf-bad { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.38); }
+    .canvas-dark .divider { border-color: #334155; }
+    .canvas-dark .chip { background: rgba(99, 102, 241, 0.28); color: #e0e7ff; }
+    .canvas-dark .chip-dark { background: #6366f1; color: #ffffff; }
+    .canvas-dark .chip-good { background: rgba(16, 185, 129, 0.25); color: #a7f3d0; }
+    .canvas-dark .chip-muted { background: #334155; color: #e2e8f0; }
+    .canvas-dark .svg-ink { color: #f1f5f9; }
+    .canvas-dark .svg-muted { color: #94a3b8; }
+    .canvas-dark .svg-panel { fill: #1e293b; stroke: #475569; }
+    .canvas-dark .svg-track { fill: #334155; }
 
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    /* Typography & Layout Primitives */
+    .h-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .page-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 14px;
+    }
+    .page-foot-split {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+    .body-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      margin: 18px 0 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card { border-radius: 16px; padding: 24px 28px; }
+    .row-band {
+      border-radius: 14px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .row-label {
+      width: 144px;
+      flex-shrink: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .row-body {
+      flex: 1;
+      font-size: 22px;
+      line-height: 1.45;
+    }
+    .left-bar { border-left: 6px solid #4f46e5; padding-left: 24px; }
+    .left-bar-good { border-left: 6px solid #059669; padding-left: 22px; }
+    .left-bar-warn { border-left: 6px solid #d97706; padding-left: 22px; }
+    .left-bar-bad { border-left: 6px solid #e11d48; padding-left: 22px; }
 
+    .pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Cover & Chapter Decorations */
+    .cover-accent-bar {
+      width: 72px;
+      height: 6px;
+      border-radius: 3px;
+      background: #818cf8;
+    }
+    .chapter-num {
+      font-size: 84px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .chapter-bar {
+      width: 88px;
+      height: 6px;
+      border-radius: 3px;
+      margin: 22px 0 26px;
+    }
+
+    /* Editorial Agenda List */
+    .agenda-row {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 28px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .agenda-row:first-child { border-top: 1px solid #e2e8f0; }
+    .canvas-dark .agenda-row { border-color: #334155; }
+    .agenda-num {
+      font-size: 46px;
+      font-weight: 800;
+      width: 76px;
+      flex-shrink: 0;
+    }
+    .agenda-text {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-panel {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border, #cbd5e1);
+      background: var(--card, #ffffff);
+      padding: 12px 20px;
+      font-size: 14px;
+    }
+    .notes-panel.hidden { display: none; }
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground, #475569);
+    }
+    .notes-body {
+      color: var(--foreground, #0f172a);
+      line-height: 1.55;
+    }
+
+    /* Grid Overview Modal */
     .grid-overlay {
       display: none;
       position: fixed;
-      inset: 48px 0 0 0;
+      inset: 46px 0 0 0;
       z-index: 40;
       overflow-y: auto;
       padding: 24px;
+      background: var(--background, #f1f5f9);
     }
     .grid-overlay.open { display: block; }
+    .grid-wrap { max-width: 1180px; margin: 0 auto; }
+    .grid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
     .thumb-card {
       position: relative;
       width: 100%;
@@ -154,6 +379,11 @@
       overflow: hidden;
       border-radius: 8px;
       cursor: pointer;
+      border: 1px solid var(--border, #cbd5e1);
+    }
+    .thumb-card.current {
+      outline: 2px solid var(--primary, #4f46e5);
+      border-color: var(--primary, #4f46e5);
     }
     .thumb-inner {
       width: 1280px;
@@ -161,14 +391,34 @@
       transform-origin: top left;
       pointer-events: none;
     }
+    .thumb-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground, #475569);
+      padding: 6px 2px 0;
+      gap: 8px;
+    }
+    .thumb-label span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
 
+    /* =========================================================
+       PDF Print Export: Exact 16:9 (1280x720 @ 96dpi = 13.333in x 7.5in)
+    ========================================================== */
     @page {
-      size: 1280px 720px;
+      size: 13.3333in 7.5in;
       margin: 0;
     }
     @media print {
       html, body {
+        width: 1280px !important;
         height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
         overflow: visible !important;
         background: #ffffff !important;
         -webkit-print-color-adjust: exact !important;
@@ -177,6 +427,7 @@
       .no-print { display: none !important; }
       #stage-shell, .deck-viewport {
         display: block !important;
+        width: 1280px !important;
         height: auto !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -190,690 +441,784 @@
       .slide {
         position: relative !important;
         display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
-        page-break-after: always !important;
-        break-after: page !important;
         margin: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: page !important;
+        page-break-after: always !important;
       }
       .slide:last-child {
-        page-break-after: auto !important;
         break-after: auto !important;
+        page-break-after: auto !important;
       }
     }
   </style>
 </head>
-<body class="bg-[var(--background,#f1f5f9)] text-[var(--foreground,#0f172a)] flex flex-col h-screen select-none">
+<body>
 
   <!-- Top Control Bar -->
-  <header class="no-print h-12 shrink-0 px-4 flex items-center justify-between border-b border-[var(--border,#cbd5e1)] bg-[var(--card,#ffffff)] text-xs">
-    <div class="flex items-center gap-3 min-w-0">
-      <span class="font-semibold tracking-tight truncate">Antigravity 24h 利用分析 LT（v5・制作プロセス追加版）</span>
-      <span id="slide-counter" class="mono px-2 py-0.5 rounded bg-[var(--background,#f1f5f9)] border border-[var(--border,#cbd5e1)] text-[var(--muted-foreground,#475569)] shrink-0">1 / 18</span>
-      <span id="time-badge" class="hidden sm:inline-block px-2 py-0.5 rounded bg-[var(--background,#f1f5f9)] border border-[var(--border,#cbd5e1)] text-[var(--muted-foreground,#475569)] shrink-0">目安 0:20</span>
+  <header class="no-print topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">Antigravity 24h 利用分析 LT（v6・デザイン＆図解仕上げ）</span>
+      <span id="slide-counter" class="mono topbar-badge">1 / 18</span>
+      <span id="time-badge" class="topbar-badge">目安 0:20</span>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-prev" title="前のスライド (←)" class="px-2.5 py-1.5 rounded border border-[var(--border,#cbd5e1)] bg-[var(--background,#f1f5f9)] hover:opacity-80 cursor-pointer">←</button>
-      <button id="btn-next" title="次のスライド (→ / Space)" class="px-2.5 py-1.5 rounded border border-[var(--border,#cbd5e1)] bg-[var(--background,#f1f5f9)] hover:opacity-80 cursor-pointer">→</button>
-      <span class="w-px h-4 bg-[var(--border,#cbd5e1)] mx-1"></span>
-      <button id="btn-grid" title="一覧表示 (G)" class="px-2.5 py-1.5 rounded border border-[var(--border,#cbd5e1)] bg-[var(--background,#f1f5f9)] hover:opacity-80 cursor-pointer">一覧</button>
-      <button id="btn-notes" title="スピーカーノート (N)" class="px-2.5 py-1.5 rounded border border-[var(--border,#cbd5e1)] bg-[var(--background,#f1f5f9)] hover:opacity-80 cursor-pointer">ノート</button>
-      <button id="btn-theme" title="スライド背景切替 (T)" class="px-2.5 py-1.5 rounded border border-[var(--border,#cbd5e1)] bg-[var(--background,#f1f5f9)] hover:opacity-80 cursor-pointer">スライド: ライト</button>
-      <button id="btn-print" title="PDF出力 / 印刷" class="px-2.5 py-1.5 rounded bg-[var(--primary,#4f46e5)] text-[var(--primary-foreground,#ffffff)] font-medium hover:opacity-90 cursor-pointer">PDF出力</button>
+    <div class="topbar-actions">
+      <button id="btn-prev" class="btn" title="前のスライド (←)">←</button>
+      <button id="btn-next" class="btn" title="次のスライド (→ / Space)">→</button>
+      <span class="topbar-sep"></span>
+      <button id="btn-grid" class="btn" title="一覧表示 (G)">一覧</button>
+      <button id="btn-notes" class="btn" title="スピーカーノート (N)">ノート</button>
+      <button id="btn-theme" class="btn" title="スライド背景切替 (T)">スライド: ライト</button>
+      <button id="btn-print" class="btn btn-primary" title="PDF出力 / 印刷">PDF出力</button>
     </div>
   </header>
 
-  <!-- Progress Bar -->
-  <div class="no-print h-0.5 w-full bg-[var(--border,#cbd5e1)] shrink-0">
-    <div id="progress-bar" class="h-full bg-[var(--primary,#4f46e5)] transition-all duration-200" style="width: 5.88%"></div>
+  <div class="no-print progress-track">
+    <div id="progress-bar" class="progress-fill" style="width: 5.56%"></div>
   </div>
 
   <!-- Main Stage -->
-  <main id="stage-shell" class="flex-1 min-h-0 flex flex-col p-4 overflow-hidden">
+  <main id="stage-shell">
     <div id="deck-viewport" class="deck-viewport canvas-light">
       <div id="slide-scaler" class="slide-scaler">
 
         <!-- =========================================================
              SLIDE 1: COVER
         ========================================================== -->
-        <section class="slide slide-cover justify-between" data-time="0:20" data-note="普段は仕事で Claude Code を使っている開発者です。週末の 24 時間で個人用に Antigravity を試してみた記録と、全 30 セッションのログ分析から見えた『AI への任せ方と境界線』について 10 分でお話しします。">
-          <div class="my-auto space-y-8">
-            <h1 class="text-[58px] font-extrabold leading-[1.2] tracking-tight text-white">
+        <section class="slide slide-dark" data-time="0:20" data-note="普段は仕事で Claude Code を使っている開発者です。週末の 24 時間で個人用に Antigravity を試してみた記録と、全 30 セッションのログ分析から見えた『AI への任せ方と境界線』について 10 分でお話しします。">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="cover-accent-bar"></div>
+            <span class="mono" style="font-size:15px; color:#94a3b8;">2026-11-29</span>
+          </div>
+
+          <div style="margin:auto 0; display:flex; flex-direction:column; gap:28px; position:relative; z-index:2;">
+            <h1 style="font-size:58px; font-weight:800; line-height:1.2; letter-spacing:-0.025em; color:#ffffff;">
               個人開発で Antigravity を<br />
               24 時間使い倒して見えた<br />
-              <span class="text-indigo-300">AI への「任せ方」と「境界線」</span>
+              <span style="color:#a5b4fc;">AI への「任せ方」と「境界線」</span>
             </h1>
-            <p class="text-2xl text-slate-300 font-medium">
+            <p style="font-size:24px; color:#cbd5e1; font-weight:500;">
               全 30 セッションの実ログ分析 × 業務に持ち帰る判断軸
             </p>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm text-slate-400">01 / 18</span>
+          <div class="page-foot-split" style="color:#94a3b8; border-top:1px solid rgba(148,163,184,0.2); padding-top:18px;">
+            <span class="mono">github.com/shota-kamezawa/{phaslit, agent-toolkit}</span>
+            <span class="mono" style="font-size:14px;">01 / 18</span>
           </div>
+
+          <!-- Subtle decorative concentric rings -->
+          <svg width="460" height="460" viewBox="0 0 460 460" style="position:absolute; right:-110px; top:-90px; opacity:0.14; pointer-events:none;">
+            <circle cx="230" cy="230" r="210" fill="none" stroke="#818cf8" stroke-width="1.5" />
+            <circle cx="230" cy="230" r="150" fill="none" stroke="#818cf8" stroke-width="1.5" />
+            <circle cx="230" cy="230" r="90" fill="none" stroke="#a5b4fc" stroke-width="1.5" />
+          </svg>
         </section>
 
         <!-- =========================================================
-             SLIDE 2: INTRO #1 - MOTIVATION (WHY)
+             SLIDE 2: INTRO #1 - MOTIVATION
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:35" data-note="まず試したきっかけです。仕事で Claude Code を使うことに慣れてきたので、個人でも何か創作してみたいと常々思っていた。第一候補だった Claude Code と直前まで迷ったが、SNS でよく目にしていた Gemini 4 Neon の評判――出力される日本語が自然でいわゆる Claude 語がない、非常に気が利く、トークン効率が良い――と、初めて使うモデルへの好奇心が決定打になった。さらに単なる感想で終わらせず、全 30 セッションのローカルログを振り返って業務にも活かせそうな判断軸を探った。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">きっかけ：Claude Code に慣れ、個人創作で試した</h2>
+        <section class="slide" data-time="0:35" data-note="まず試したきっかけです。仕事で Claude Code を使うことに慣れてきたので、個人でも何か創作してみたいと常々思っていた。第一候補だった Claude Code と直前まで迷ったが、SNS でよく目にしていた Gemini 4 Neon の評判――出力される日本語が自然でいわゆる Claude 語がない、非常に気が利く、トークン効率が良い――と、初めて使うモデルへの好奇心が決定打になった。さらに単なる感想で終わらせず、全 30 セッションのローカルログを振り返って業務にも活かせそうな判断軸を探った。">
+          <h2 class="h-title">きっかけ：Claude Code に慣れ、個人創作で試した</h2>
 
-          <div class="grid grid-cols-12 gap-7 my-auto items-stretch">
-            <div class="col-span-5 s-card rounded-2xl p-8 flex flex-col justify-between h-[410px]">
-              <div class="text-2xl font-extrabold s-muted">背景</div>
-              <p class="text-[26px] font-extrabold leading-relaxed">
-                仕事で <b>Claude Code</b> に慣れ、<br />
-                個人でも何か創作したかった。
-              </p>
-              <p class="text-xl s-muted leading-relaxed">
-                直前まで Claude Code と迷った末、未知のツールを選んだ。
-              </p>
-            </div>
+          <div class="body-area">
+            <div style="display:grid; grid-template-columns:5fr 7fr; gap:44px; align-items:center;">
+              <div style="display:flex; flex-direction:column; gap:26px; padding-right:16px;">
+                <div class="left-bar">
+                  <p style="font-size:28px; font-weight:800; line-height:1.45;">
+                    仕事で Claude Code に慣れ、<br />個人でも何か創作したかった。
+                  </p>
+                </div>
+                <p class="t-muted" style="font-size:21px; line-height:1.6;">
+                  第一候補の Claude Code と直前まで迷った末、初めて使うツールを選んだ。
+                </p>
+              </div>
 
-            <div class="col-span-7 s-card-decision rounded-2xl p-8 flex flex-col justify-between h-[410px]">
-              <div class="text-2xl font-extrabold text-indigo-800">Antigravity（Gemini 4 Neon）の決め手</div>
-              <ul class="space-y-5 text-[24px] font-extrabold text-indigo-950 leading-snug">
-                <li>• 日本語が自然でストレスがない（Claude 語がない）</li>
-                <li>• 非常に気が利く・トークン効率が良いという前評判</li>
-                <li>• 初めて使うモデルに対する純粋な好奇心</li>
-              </ul>
-              <p class="text-xl text-indigo-900 font-bold">
-                全 30 セッションのログを分析し、業務に活きる判断軸を探った
-              </p>
+              <div class="card surf-decision" style="display:flex; flex-direction:column; gap:24px; padding:34px 36px;">
+                <div class="t-accent" style="font-size:22px; font-weight:800;">Antigravity（Gemini 4 Neon）の決め手</div>
+                <ul style="display:flex; flex-direction:column; gap:18px; font-size:23px; font-weight:700; line-height:1.4;">
+                  <li>• 日本語が自然でストレスがない（Claude 語がない）</li>
+                  <li>• 非常に気が利く・トークン効率が良いという前評判</li>
+                  <li>• 初めて使うモデルに対する純粋な好奇心</li>
+                </ul>
+                <div class="divider t-accent" style="border-top:1px solid; padding-top:18px; font-size:19px; font-weight:700;">
+                  全 30 セッションのログを分析し、業務に活きる判断軸を探った
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">02 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">02 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 3: INTRO #2 - WHAT WAS BUILT (EXPERIMENT)
+             SLIDE 3: INTRO #2 - WHAT WAS BUILT
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:35" data-note="次に、この 24 時間で実際に何を作ったか。週末の約 24 時間半、指示出しと動作確認以外はほぼ離席しつつ、30 セッション・人間の発話は 109 ターンで計 20 本の PR をマージした。ここで前提として大事なのは、いきなり丸投げしたのではなく、最初にロードマップ的な親 Issue と Sub-issues を作らせて粒度を小さく切り、1 Issue = 1 セッションで回した点。作ったのは 2 つ。①昔 Swift 1〜2 で iOS を少し触った程度で現行バージョンは詳しくない macOS / Swift で作った耳コピ支援アプリ phaslit、②開発中のスリープ切断ペインから生まれた自作プラグイン集 agent-toolkit。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">実験対象：Issue を小さく切り、24 時間で 2 つ作った</h2>
+        <section class="slide" data-time="0:35" data-note="次に、この 24 時間で実際に何を作ったか。週末の約 24 時間半、指示出しと動作確認以外はほぼ離席しつつ、30 セッション・人間の発話は 109 ターンで計 20 本の PR をマージした。ここで前提として大事なのは、いきなり丸投げしたのではなく、最初にロードマップ的な親 Issue と Sub-issues を作らせて粒度を小さく切り、1 Issue = 1 セッションで回した点。作ったのは 2 つ。①昔 Swift 1〜2 で iOS を少し触った程度で現行バージョンは詳しくない macOS / Swift で作った耳コピ支援アプリ phaslit、②開発中のスリープ切断ペインから生まれた自作プラグイン集 agent-toolkit。">
+          <h2 class="h-title">実験対象：Issue を小さく切り、24 時間で 2 つ作った</h2>
 
-          <div class="grid grid-cols-12 gap-5 mt-4 items-stretch">
-            <div class="col-span-2 s-card rounded-2xl py-4 px-4 text-center flex flex-col justify-center">
-              <div class="text-4xl font-extrabold text-indigo-600">30</div>
-              <div class="text-lg font-bold mt-1">セッション</div>
-            </div>
-            <div class="col-span-2 s-card rounded-2xl py-4 px-4 text-center flex flex-col justify-center">
-              <div class="text-4xl font-extrabold text-emerald-600">109</div>
-              <div class="text-lg font-bold mt-1">人間の発話</div>
-            </div>
-            <div class="col-span-2 s-card-accent rounded-2xl py-4 px-4 text-center flex flex-col justify-center">
-              <div class="text-4xl font-extrabold text-indigo-700">20</div>
-              <div class="text-lg font-bold text-indigo-950 mt-1">マージ PR</div>
-            </div>
-            <div class="col-span-6 s-card-decision rounded-2xl py-4 px-6 flex items-center">
-              <p class="text-xl font-extrabold text-indigo-950 leading-snug">
-                前提：ロードマップ Issue と Sub-issues を作らせて粒度を小さくし、<b>1 Issue = 1 セッション</b>で回した
-              </p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-7 my-auto">
-            <div class="s-card rounded-2xl p-7 flex flex-col justify-between h-[255px]">
-              <div class="flex items-center justify-between">
-                <span class="mono text-3xl font-extrabold">① phaslit</span>
-                <span class="mono text-base font-bold px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800">14 PR · v0.1.0</span>
+          <div class="body-area" style="gap:24px;">
+            <!-- Numbers Strip (No heavy card boxes) + Premise Callout -->
+            <div style="display:grid; grid-template-columns:6fr 6fr; gap:28px; align-items:center;">
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; border-bottom:2px solid #e2e8f0; padding-bottom:18px;">
+                <div>
+                  <div class="t-accent" style="font-size:52px; font-weight:800; line-height:1;">30</div>
+                  <div class="t-muted" style="font-size:18px; font-weight:700; margin-top:6px;">セッション</div>
+                </div>
+                <div>
+                  <div class="t-good" style="font-size:52px; font-weight:800; line-height:1;">109</div>
+                  <div class="t-muted" style="font-size:18px; font-weight:700; margin-top:6px;">人間の発話</div>
+                </div>
+                <div>
+                  <div class="t-accent" style="font-size:52px; font-weight:800; line-height:1;">20</div>
+                  <div class="t-muted" style="font-size:18px; font-weight:700; margin-top:6px;">マージ PR</div>
+                </div>
               </div>
-              <p class="text-[22px] font-bold leading-snug">
-                不慣れな macOS / 現行 Swift で作った<br />耳コピ支援（ステレオ定位抽出）アプリ
-              </p>
-              <p class="text-lg s-muted">非 AI の音声信号処理・単体テスト 68 件・自動リリース</p>
-            </div>
 
-            <div class="s-card rounded-2xl p-7 flex flex-col justify-between h-[255px]">
-              <div class="flex items-center justify-between">
-                <span class="mono text-3xl font-extrabold">② agent-toolkit</span>
-                <span class="mono text-base font-bold px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800">6 PR · 稼働中</span>
+              <div class="card surf-decision" style="padding:20px 24px;">
+                <p style="font-size:19px; font-weight:800; line-height:1.5;">
+                  前提：ロードマップ Issue / Sub-issues で小さく分割し、<br /><span class="t-accent">1 Issue = 1 セッション</span>で回した
+                </p>
               </div>
-              <p class="text-[22px] font-bold leading-snug">
-                開発中のペインから生まれた<br />自作エージェントプラグイン集
-              </p>
-              <p class="text-lg s-muted">実行時ゼロ依存・<span class="mono">agy / APM</span> 配布対応</p>
+            </div>
+
+            <!-- 2 Projects -->
+            <div class="grid-2">
+              <div class="card surf" style="display:flex; flex-direction:column; justify-content:space-between; height:245px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="mono" style="font-size:28px; font-weight:800;">① phaslit</span>
+                  <span class="pill chip-good mono">14 PR · v0.1.0</span>
+                </div>
+                <p style="font-size:22px; font-weight:700; line-height:1.4;">
+                  不慣れな macOS / 現行 Swift で作った<br />耳コピ支援（ステレオ定位抽出）アプリ
+                </p>
+                <p class="t-muted" style="font-size:18px;">非 AI の音声信号処理・単体テスト 68 件・自動リリース</p>
+              </div>
+
+              <div class="card surf" style="display:flex; flex-direction:column; justify-content:space-between; height:245px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="mono" style="font-size:28px; font-weight:800;">② agent-toolkit</span>
+                  <span class="pill chip mono">6 PR · 稼働中</span>
+                </div>
+                <p style="font-size:22px; font-weight:700; line-height:1.4;">
+                  開発中のペインから生まれた<br />自作エージェントプラグイン集
+                </p>
+                <p class="t-muted" style="font-size:18px;">実行時ゼロ依存・<span class="mono">agy / APM</span> 配布対応</p>
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">03 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">03 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 4: AGENDA & THESIS FIRST (3 CHAPTERS)
+             SLIDE 4: EDITORIAL AGENDA (NO CARD OVERLOAD)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:30" data-note="単なる『Antigravity の使い方』や『Claude Code との違い』だけでは価値が薄いので、この 24 時間の試行錯誤から見えた『業務にも持ち帰れる 3 つの視点』に絞って話します。①任せ方と開発環境：何を考え、どう権限や環境を広げたか。②品質と介入：どこを割り切り、どこを人間が握ったか。③ハーネスと境界線：ルール設計と個人・業務の線引き。それぞれ『何を思い → どう判断し → どうなったか』で振り返ります。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">本題：24 時間の試行錯誤から見えた 3 つの視点</h2>
+        <section class="slide" data-time="0:30" data-note="単なる『Antigravity の使い方』や『Claude Code との違い』だけでは価値が薄いので、この 24 時間の試行錯誤から見えた『業務にも持ち帰れる 3 つの視点』に絞って話します。①任せ方と開発環境：何を考え、どう権限や環境を広げたか。②品質と介入：どこを割り切り、どこを人間が握ったか。③ハーネスと境界線：ルール設計と個人・業務の線引き。それぞれ『何を思い → どう判断し → どうなったか』で振り返ります。">
+          <h2 class="h-title">本題：24 時間の試行錯誤から見えた 3 つの視点</h2>
 
-          <div class="space-y-6 my-auto">
-            <div class="s-card-accent rounded-2xl px-9 py-7 flex items-center gap-8">
-              <div class="mono text-5xl font-extrabold text-indigo-600 shrink-0 w-16">01</div>
-              <div class="text-[28px] font-extrabold text-indigo-950 leading-snug">
-                権限・停止条件・開発環境をどう広げたか
-              </div>
+          <div class="body-area" style="gap:0;">
+            <div class="agenda-row divider">
+              <div class="agenda-num mono t-accent">01</div>
+              <div class="agenda-text">権限・停止条件・開発環境をどう広げたか</div>
             </div>
-
-            <div class="s-card-good rounded-2xl px-9 py-7 flex items-center gap-8">
-              <div class="mono text-5xl font-extrabold text-emerald-600 shrink-0 w-16">02</div>
-              <div class="text-[28px] font-extrabold text-emerald-950 leading-snug">
-                詳しくない領域の品質と介入ラインをどう引いたか
-              </div>
+            <div class="agenda-row divider">
+              <div class="agenda-num mono t-good">02</div>
+              <div class="agenda-text">詳しくない領域の品質と介入ラインをどう引いたか</div>
             </div>
-
-            <div class="s-card-warn rounded-2xl px-9 py-7 flex items-center gap-8">
-              <div class="mono text-5xl font-extrabold text-amber-600 shrink-0 w-16">03</div>
-              <div class="text-[28px] font-extrabold text-amber-950 leading-snug">
-                ハーネス設計と境界線を業務へどう持ち帰るか
-              </div>
+            <div class="agenda-row divider">
+              <div class="agenda-num mono t-warn">03</div>
+              <div class="agenda-text">ハーネス設計と境界線を業務へどう持ち帰るか</div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">04 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">04 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 5: CHAPTER 1 DIVIDER
         ========================================================== -->
-        <section class="slide slide-chapter justify-between" data-time="0:06" data-note="第1章です。最初は承認クリックだらけで張り付いていた状態から、何を考えて権限・停止条件・開発環境を整えていったか、3つの判断と結果を話します。">
-          <div class="my-auto space-y-6">
-            <div class="mono text-[72px] font-extrabold leading-none text-indigo-300/80">01</div>
-            <h2 class="text-[52px] font-extrabold leading-[1.22] text-white">
-              権限・停止条件・開発環境を<br />
-              どう広げたか
+        <section class="slide slide-dark" data-time="0:06" data-note="第1章です。最初は承認クリックだらけで張り付いていた状態から、何を考えて権限・停止条件・開発環境を整えていったか、3つの判断と結果を話します。">
+          <div></div>
+          <div style="margin:auto 0;">
+            <div class="chapter-num mono" style="color:#a5b4fc;">01</div>
+            <div class="chapter-bar" style="background:#6366f1;"></div>
+            <h2 style="font-size:52px; font-weight:800; line-height:1.22; color:#ffffff;">
+              権限・停止条件・開発環境を<br />どう広げたか
             </h2>
           </div>
-          <div class="flex justify-end">
-            <span class="mono text-sm text-indigo-200/80">05 / 18</span>
-          </div>
+          <div class="page-foot mono" style="color:#94a3b8;">05 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 6: CH1-1 PERMISSIONS (MOTIVATION -> DECISION -> OUTCOME)
+             SLIDE 6: CH1-1 PERMISSIONS (WITH STEP & BOUNDARY DIAGRAM)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="1つ目、権限の見直し。前半は 1 会話あたり平均 16.5 回も承認クリックが発生してテンポが切れていた。ただ安全網である Sandbox を外すのは最終手段にしたい。そこで『感覚で許可を広げず、過去 11 会話のログを AI 自身に並列集計させて頻出上位だけを許可する』と判断した。swift 全体は任意実行できるので build/test に限定し、破壊操作は deny、他人リポ操作はルールで保護。結果、直後から /goal で 1 ターン離席完走へ移行し、進捗監視が激減した。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">承認疲れを、安全網を保ったままログ分析で解消した</h2>
+        <section class="slide" data-time="0:45" data-note="1つ目、権限の見直し。前半は 1 会話あたり平均 16.5 回も承認クリックが発生してテンポが切れていた。ただ安全網である Sandbox を外すのは最終手段にしたい。そこで『感覚で許可を広げず、過去 11 会話のログを AI 自身に並列集計させて頻出上位だけを許可する』と判断した。swift 全体は任意実行できるので build/test に限定し、破壊操作は deny、他人リポ操作はルールで保護。結果、小さく切った Issue 単位で /goal による 1 ターン離席完走へ移行した。">
+          <h2 class="h-title">承認疲れを、安全網を保ったままログ分析で解消した</h2>
 
-          <div class="space-y-5 my-auto">
-            <!-- 1. Motivation (Low heat) -->
-            <div class="s-card rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold s-muted shrink-0 w-36">思ったこと</div>
-              <p class="text-[22px] leading-snug">
-                前半は <b>1 会話あたり 16.5 回</b>の承認クリックで張り付き。<br />
-                ただし安全網（Sandbox）を外すのは最終手段にしたい。
-              </p>
+          <div class="body-area" style="gap:20px;">
+            <!-- SVG Visual Flow: 16.5 -> 149 logs -> 1 turn -->
+            <div style="width:100%;">
+              <svg viewBox="0 0 1136 168" width="100%" height="168" style="display:block;">
+                <!-- Box 1: Motivation -->
+                <rect x="0" y="6" width="320" height="156" rx="14" class="svg-panel" stroke-width="1.5" />
+                <text x="24" y="40" font-size="18" font-weight="800" fill="#64748b">思ったこと（前半）</text>
+                <text x="24" y="92" font-size="40" font-weight="800" fill="#d97706">16.5</text>
+                <text x="112" y="92" font-size="20" font-weight="700" fill="#475569">回 / 会話の承認</text>
+                <text x="24" y="132" font-size="17" fill="#475569">Sandbox は外さず疲れだけ消したい</text>
+
+                <!-- Arrow 1 -->
+                <line x1="336" y1="84" x2="380" y2="84" stroke="#6366f1" stroke-width="3" />
+                <polygon points="378,75 394,84 378,93" fill="#6366f1" />
+
+                <!-- Box 2: Decision (Highlighted) -->
+                <rect x="404" y="4" width="356" height="160" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5" />
+                <text x="428" y="40" font-size="19" font-weight="800" fill="#4338ca">自分の判断（ログ駆動）</text>
+                <text x="428" y="88" font-size="38" font-weight="800" fill="#3730a3">149回</text>
+                <text x="540" y="88" font-size="19" font-weight="700" fill="#312e81">を AI が 3 並列集計</text>
+                <text x="428" y="132" font-size="18" font-weight="700" fill="#312e81">頻出上位のみ許可 ＋ 破壊操作 deny</text>
+
+                <!-- Arrow 2 -->
+                <line x1="776" y1="84" x2="820" y2="84" stroke="#059669" stroke-width="3" />
+                <polygon points="818,75 834,84 818,93" fill="#059669" />
+
+                <!-- Box 3: Result -->
+                <rect x="844" y="6" width="292" height="156" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
+                <text x="868" y="40" font-size="18" font-weight="800" fill="#047857">結果（後半）</text>
+                <text x="868" y="92" font-size="40" font-weight="800" fill="#047857">1</text>
+                <text x="898" y="92" font-size="20" font-weight="700" fill="#065f46">ターンで離席完走</text>
+                <text x="868" y="132" font-size="17" font-weight="700" fill="#065f46">小 Issue 単位で /goal 運用へ</text>
+              </svg>
             </div>
 
-            <!-- 2. Decision (HIGH HEAT - Main Focus) -->
-            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
-              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
-              <div class="space-y-2 text-indigo-950">
-                <p class="text-2xl font-extrabold leading-snug">
-                  過去 11 会話（承認 149 回）を AI 自身に 3 並列集計させ、上位だけ許可
-                </p>
-                <p class="text-xl text-indigo-900">
-                  <span class="mono font-bold">ALLOW</span>：gh / git / mise / swift build・test　｜　<span class="mono font-bold">DENY</span>：sudo / push -f / reset --hard　｜　他人リポ保護ルール
-                </p>
+            <!-- 3-Layer Policy Strip -->
+            <div class="grid-3">
+              <div class="card surf-good" style="padding:20px 24px;">
+                <div class="t-good mono" style="font-size:18px; font-weight:800;">ALLOW（頻出のみ）</div>
+                <div class="mono" style="font-size:20px; font-weight:700; margin-top:10px; line-height:1.45;">gh · git · mise<br />swift build / test</div>
+              </div>
+              <div class="card surf-bad" style="padding:20px 24px;">
+                <div class="t-bad mono" style="font-size:18px; font-weight:800;">DENY（破壊操作）</div>
+                <div class="mono" style="font-size:20px; font-weight:700; margin-top:10px; line-height:1.45;">sudo · push --force<br />git reset --hard</div>
+              </div>
+              <div class="card surf-accent" style="padding:20px 24px;">
+                <div class="t-accent" style="font-size:18px; font-weight:800;">RULES（ソフト制御）</div>
+                <div style="font-size:20px; font-weight:700; margin-top:10px; line-height:1.45;">他人リポのリモート操作は<br />事前確認を必須化</div>
               </div>
             </div>
-
-            <!-- 3. Outcome (Success) -->
-            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
-              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
-                小さく切った Issue 単位で <span class="mono">/goal</span> による <b>1 ターン離席完走</b> へ移行
-              </p>
-            </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">06 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">06 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 7: CH1-2 STOP CONDITION + DEEP DEBUGGING
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="2つ目、難バグ調査での停止条件。詳しくない現行 Swift 環境でテストが約50%の確率でランダムに失敗するバグに当たった。ここで懸念したのは2つ：原因がわからないまま検証を繰り返してトークンを無駄遣いすること、そして無理やり通そうとして技術的負債になるトリッキーな実装をされること。だから『原因不明なら無理に進めず止めて、ユーザー判断が必須なら止めて良い』と停止条件を添えて投げた。結果、1ターン・208ステップの連続再現で『ビルド起動ごとにツールチェーン指定がランダムに変わり、テスト用マクロのパスが欠落する環境バグ（Swift 6.4 系 × CLT 単体）』を特定し、パスを明示する回避スクリプトで PR マージまで完走した。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">無駄遣いと負債を防ぐ「停止条件」で難バグを任せた</h2>
+        <section class="slide" data-time="0:45" data-note="2つ目、難バグ調査での停止条件。詳しくない現行 Swift 環境でテストが約50%の確率でランダムに失敗するバグに当たった。ここで懸念したのは2つ：原因がわからないまま検証を繰り返してトークンを無駄遣いすること、そして無理やり通そうとして技術的負債になるトリッキーな実装をされること。だから『原因不明なら無理に進めず止めて、ユーザー判断が必須なら止めて良い』と停止条件を添えて投げた。結果、1ターン・208ステップの連続再現で『ビルド起動ごとにツールチェーン指定がランダムに変わり、テスト用マクロのパスが欠落する環境バグ（Swift 6.4 系 × CLT 単体）』を特定し、パスを明示する回避スクリプトで PR マージまで完走した。">
+          <h2 class="h-title">無駄遣いと負債を防ぐ「停止条件」で難バグを任せた</h2>
 
-          <div class="space-y-5 my-auto">
-            <!-- 1. Motivation -->
-            <div class="s-card-bad rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-rose-800 shrink-0 w-36">懸念したこと</div>
-              <p class="text-[22px] text-rose-950 leading-snug">
+          <div class="body-area">
+            <div class="row-band surf-bad">
+              <div class="row-label t-bad">懸念したこと</div>
+              <div class="row-body">
                 約 50% で落ちる非決定的テスト失敗に遭遇。<br />
-                <b>①原因不明のままトークンを浪費する　②技術的負債になるトリッキーな実装</b> を避けたい。
-              </p>
+                <b>①原因不明のままトークン浪費　②技術的負債になるトリッキーな実装</b> を避けたい。
+              </div>
             </div>
 
-            <!-- 2. Decision (HIGH HEAT) -->
-            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
-              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
-              <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
+            <div class="row-band surf-decision" style="padding:26px 28px;">
+              <div class="row-label t-accent" style="font-size:22px;">自分の判断</div>
+              <div class="row-body" style="font-size:24px; font-weight:800;">
                 「原因がわからなかったら無理に進めず止めて。<br />
                 ユーザー判断が必須の場合も止めて良い」と停止条件を明示して委譲
-              </p>
+              </div>
             </div>
 
-            <!-- 3. Outcome -->
-            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
-              <div class="space-y-1 text-emerald-950">
-                <p class="text-[22px] font-extrabold leading-snug">
-                  <b>1 ターン・208 ステップ</b>で根本原因を特定 → 回避策で PR マージまで完走
-                </p>
-                <p class="text-lg text-emerald-900">
-                  原因：ビルド起動ごとにツールチェーン指定がランダムに揺れ、テスト用マクロのパスが欠落する環境バグ
-                </p>
+            <div class="row-band surf-good">
+              <div class="row-label t-good">結果</div>
+              <div class="row-body">
+                <b>1 ターン・208 ステップ</b>で根本原因を特定 → 回避策で PR マージまで完走<br />
+                <span class="t-good" style="font-size:19px;">原因：起動ごとにツールチェーン指定が揺れ、テスト用マクロのパスが欠落する環境バグ</span>
               </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">07 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">07 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 8: CH1-3 TURN FRICTION INTO TOOLING
+             SLIDE 8: CH1-3 SLEEP GAP DIAGRAM & REPO LOOP (SVG #2)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="3つ目、離席運用のペインをその場でツール化した判断。前提として、標準のスリープ防止はアプリ起動中ずっと効いてしまうため、最初から『エージェント実行中だけ caffeinate でスリープ防止する自作フック』を設定済みだった。ところが、さきほどの 208 ステップの深夜調査を Remote Control で様子見して寝ようとしたところ Mac がスリープして切断。さらに保護境界のせいで、フック修正のたびに全文をチャットへ手貼りするのが面倒だった。そこでローカル直置きをやめ、AI に原因を突き止めさせた上で GitHub リポ（agent-toolkit）としてプラグイン化。結果、実行時ゼロ依存で実稼働し、2 リポ間で品質チェックを相互に逆輸入する循環が生まれた。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">離席運用の不満を放置せず、再利用できる基盤にした</h2>
+        <section class="slide" data-time="0:45" data-note="3つ目、離席運用のペインをその場でツール化した判断。前提として、標準のスリープ防止はアプリ起動中ずっと効いてしまうため、最初から『エージェント実行中だけ caffeinate でスリープ防止する自作フック』を設定済みだった。ところが、さきほどの 208 ステップの深夜調査を Remote Control で様子見して寝ようとしたところ Mac がスリープして切断。さらに保護境界のせいで、フック修正のたびに全文をチャットへ手貼りするのが面倒だった。AI に電源ログ突合で原因を調べさせると『旧 caffeinate を終了してから新プロセスを起動する一瞬の隙間』でスリープしていたと判明。そこでオーバーラップ差し替えへ改修しつつローカル直置きをやめ、agent-toolkit としてプラグイン化。さらに 2 リポ間で品質チェックを相互に逆輸入する循環が生まれた。">
+          <h2 class="h-title">離席運用の不満を放置せず、再利用できる基盤にした</h2>
 
-          <div class="space-y-5 my-auto">
-            <!-- 1. Motivation -->
-            <div class="s-card-warn rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-amber-800 shrink-0 w-36">前提と不満</div>
-              <p class="text-[22px] text-amber-950 leading-snug">
-                <b>実行中だけ効く自作スリープ防止フックを入れていたのに</b>、先の深夜調査中にスリープ切断。<br />
+          <div class="body-area" style="gap:18px;">
+            <div class="row-band surf-warn" style="padding:16px 26px;">
+              <div class="row-label t-warn">前提と不満</div>
+              <div class="row-body" style="font-size:21px;">
+                <b>実行中だけ効く自作スリープ防止フックを入れていたのに</b>深夜調査中に切断。<br />
                 さらに修正のたびにフック全文をチャットへ手貼りするのが面倒。
-              </p>
+              </div>
             </div>
 
-            <!-- 2. Decision (HIGH HEAT) -->
-            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
-              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
-              <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
-                AI に電源ログ突合で原因（フック更新時の旧終了→新起動の隙間）を特定させ、<br />
-                ローカル直置きをやめて <span class="mono">agent-toolkit</span> としてプラグイン化
-              </p>
-            </div>
+            <!-- Inline SVG Diagram: Transition Gap vs Overlap + Repo Loop -->
+            <div style="display:grid; grid-template-columns:7fr 5fr; gap:22px; align-items:stretch;">
+              <div class="card surf-decision" style="padding:20px 24px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="t-accent" style="font-size:20px; font-weight:800;">AI が電源ログ突合で特定した原因と改修</div>
+                <svg viewBox="0 0 600 176" width="100%" height="176" style="display:block; margin-top:8px;">
+                  <!-- Before: Transition Gap -->
+                  <text x="0" y="22" font-size="16" font-weight="800" fill="#be123c">改修前：旧終了 → 新起動で一瞬の隙間</text>
+                  <rect x="0" y="34" width="240" height="32" rx="6" fill="#94a3b8" />
+                  <text x="16" y="55" font-size="15" font-weight="700" fill="#ffffff">旧 caffeinate</text>
+                  <!-- Gap -->
+                  <rect x="246" y="34" width="64" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3" />
+                  <text x="255" y="55" font-size="14" font-weight="800" fill="#be123c">無防備</text>
+                  <text x="248" y="84" font-size="14" font-weight="800" fill="#be123c">↑ ここでスリープ発火</text>
+                  <rect x="316" y="34" width="240" height="32" rx="6" fill="#cbd5e1" />
+                  <text x="332" y="55" font-size="15" font-weight="700" fill="#475569">新 caffeinate</text>
 
-            <!-- 3. Outcome -->
-            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
-              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
-                ゼロ依存で実稼働 ＋ <span class="mono">phaslit</span> と品質チェックを相互に逆輸入する循環へ
-              </p>
+                  <!-- After: Overlap (spawn-before-kill) -->
+                  <text x="0" y="116" font-size="16" font-weight="800" fill="#047857">改修後：新起動を重ねてから旧終了（隙間ゼロ）</text>
+                  <rect x="0" y="128" width="295" height="24" rx="5" fill="#4f46e5" />
+                  <text x="14" y="145" font-size="13" font-weight="700" fill="#ffffff">旧 caffeinate</text>
+                  <rect x="235" y="148" width="320" height="24" rx="5" fill="#059669" />
+                  <text x="310" y="165" font-size="13" font-weight="700" fill="#ffffff">新 caffeinate（オーバーラップ）</text>
+                </svg>
+              </div>
+
+              <div class="card surf-good" style="padding:20px 24px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="t-good" style="font-size:20px; font-weight:800;">プラグイン化 → リポ間の相互還元</div>
+                <svg viewBox="0 0 420 150" width="100%" height="150" style="display:block; margin-top:4px;">
+                  <rect x="6" y="42" width="160" height="64" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2" />
+                  <text x="86" y="70" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a" font-family="ui-monospace,monospace">phaslit</text>
+                  <text x="86" y="93" text-anchor="middle" font-size="14" fill="#475569">CI・チェック基盤</text>
+
+                  <rect x="254" y="42" width="160" height="64" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+                  <text x="334" y="70" text-anchor="middle" font-size="18" font-weight="800" fill="#312e81" font-family="ui-monospace,monospace">agent-toolkit</text>
+                  <text x="334" y="93" text-anchor="middle" font-size="14" fill="#4338ca">ゼロ依存プラグイン</text>
+
+                  <!-- Top curved arrow -->
+                  <path d="M 166 56 Q 210 18 250 54" fill="none" stroke="#4f46e5" stroke-width="2.5" />
+                  <polygon points="244,58 255,57 251,46" fill="#4f46e5" />
+                  <text x="210" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#4338ca">CI 構成を移植</text>
+
+                  <!-- Bottom curved arrow -->
+                  <path d="M 254 94 Q 210 132 170 96" fill="none" stroke="#059669" stroke-width="2.5" />
+                  <polygon points="176,92 165,93 169,104" fill="#059669" />
+                  <text x="210" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#047857">追加検証を逆輸入</text>
+                </svg>
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">08 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">08 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 9: CHAPTER 2 DIVIDER
         ========================================================== -->
-        <section class="slide slide-chapter-2 justify-between" data-time="0:06" data-note="第2章です。詳しくない現行 Swift 領域で AI に実装を任せる中で、何を考えてどこを割り切り、どこで人間が介入すべきだと判断したか、3つの実録を話します。">
-          <div class="my-auto space-y-6">
-            <div class="mono text-[72px] font-extrabold leading-none text-emerald-300/80">02</div>
-            <h2 class="text-[52px] font-extrabold leading-[1.22] text-white">
-              詳しくない領域の品質と介入ラインを<br />
-              どう引いたか
+        <section class="slide slide-dark" data-time="0:06" data-note="第2章です。詳しくない現行 Swift 領域で AI に実装を任せる中で、何を考えてどこを割り切り、どこで人間が介入すべきだと判断したか、3つの実録を話します。">
+          <div></div>
+          <div style="margin:auto 0;">
+            <div class="chapter-num mono" style="color:#6ee7b7;">02</div>
+            <div class="chapter-bar" style="background:#10b981;"></div>
+            <h2 style="font-size:52px; font-weight:800; line-height:1.22; color:#ffffff;">
+              詳しくない領域の品質と<br />介入ラインをどう引いたか
             </h2>
           </div>
-          <div class="flex justify-end">
-            <span class="mono text-sm text-emerald-200/80">09 / 18</span>
-          </div>
+          <div class="page-foot mono" style="color:#94a3b8;">09 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 10: CH2-1 VIBE CODING (NO ROMANTICIZING)
+             SLIDE 10: CH2-1 VIBE CODING (NO ROMANTICIZING + ENGINEER STRENGTH)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="第2章の1つ目、不慣れな言語コードとの向き合い方。最初に明確にしておきたいのは、コードを読まないことを美化するつもりはない。理想を言えばコードを読めた上で受け入れるか、AI に説明させて納得して受け入れるべき。ちなみに Swift は全くの未経験ではなく、昔 Swift 1〜2 時代に iOS の個人開発を少し触ったことはあるが、現行バージョンは詳しくない。そこでコード精読は一旦割り切って前進を優先する代わりに、自分が確実に判断できる 3 点――毎回の実機動作確認、CI・セキュリティチェック、Issue の目的――を握った。ここで感じたのは、テストの概念は言語やアーキテクチャを問わず共通なので、『何をテスト・CI で守るか』を判断できる点はエンジニアならではの強みになるということ。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">詳しくないコードは割り切り、判断できる 3 点を握った</h2>
+        <section class="slide" data-time="0:45" data-note="第2章の1つ目、不慣れな言語コードとの向き合い方。最初に明確にしておきたいのは、コードを読まないことを美化するつもりはない。理想を言えばコードを読めた上で受け入れるか、AI に説明させて納得して受け入れるべき。ちなみに Swift は全くの未経験ではなく、昔 Swift 1〜2 時代に iOS の個人開発を少し触ったことはあるが、現行バージョンは詳しくない。そこでコード精読は一旦割り切って前進を優先する代わりに、自分が確実に判断できる 3 点――毎回の実機動作確認、CI・セキュリティチェック、Issue の目的――を握った。ここで感じたのは、テストの概念は言語やアーキテクチャを問わず共通なので、『何をテスト・CI で守るか』を判断できる点はエンジニアならではの強みになるということ。">
+          <h2 class="h-title">詳しくないコードは割り切り、判断できる 3 点を握った</h2>
 
-          <div class="space-y-5 my-auto">
-            <!-- 1. Stance / Premise -->
-            <div class="s-card-warn rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-amber-800 shrink-0 w-36">前提の考え</div>
-              <p class="text-[22px] text-amber-950 leading-snug">
+          <div class="body-area">
+            <div class="row-band surf-warn">
+              <div class="row-label t-warn">前提の考え</div>
+              <div class="row-body">
                 <b>コードを読まないことを美化するつもりはない。</b><br />
                 理想は読めた上で受け入れるか、AI に説明させて受け入れるべき。
-              </p>
-            </div>
-
-            <!-- 2. Decision (HIGH HEAT) -->
-            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
-              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">今回の判断</div>
-              <div class="space-y-2 text-indigo-950">
-                <p class="text-2xl font-extrabold leading-snug">
-                  現行 Swift（<span class="mono">Sources/・Tests/</span>）は詳しくないため前進を優先し、検証できる 3 点を握った
-                </p>
-                <p class="text-xl text-indigo-900 font-bold">
-                  ① 毎回の実機動作確認　　② CI・セキュリティチェック　　③ Issue の目的
-                </p>
               </div>
             </div>
 
-            <!-- 3. Outcome & Insight -->
-            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">気づき</div>
-              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
-                テストの概念は言語・アーキテクチャを問わず共通 → <b>「何を守らせるか」の判断はエンジニアの強み</b>になる
-              </p>
+            <div class="row-band surf-decision" style="padding:24px 28px;">
+              <div class="row-label t-accent" style="font-size:22px;">今回の判断</div>
+              <div class="row-body">
+                <div style="font-size:22px; font-weight:800;">
+                  現行 Swift（<span class="mono">Sources/・Tests/</span>）は前進を優先し、検証できる 3 点を握った
+                </div>
+                <div class="t-accent" style="font-size:20px; font-weight:700; margin-top:8px;">
+                  ① 毎回の実機動作確認　　② CI・セキュリティチェック　　③ Issue の目的
+                </div>
+              </div>
+            </div>
+
+            <div class="row-band surf-good">
+              <div class="row-label t-good">気づき</div>
+              <div class="row-body" style="font-weight:800; font-size:21px;">
+                テストの概念は言語・アーキテクチャを問わず共通。<br />
+                <span class="t-good">「何を守らせるか」の判断はエンジニアの強み</span>になる。
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">10 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">10 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 11: CH2-2 HANDS-ON REALITY (TESTS != DONE)
+             SLIDE 11: CH2-2 HANDS-ON REALITY (STEREO DIAGRAM SVG #3)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="2つ目、その実機確認を続けたからこそ見えた現実。phaslit はステレオ楽曲から『中央のボーカルだけ』や『左に振られたギターだけ』など、特定の位置の音を抜き出したり消したりする耳コピ支援アプリ。単体テスト 68 件すべてパスして v0.1.0 を公開し、実際に楽曲を流して聴いてみた。すると、中央の音の抽出（幅を広げたとき）や、中央を消して左右の楽器を聴きやすくする機能はうまく動いた。ところが本命だった『左だけ・右だけの楽器を抜き出す機能』は全然抜けていなかった。AI が書いたテストが全通しても体験品質は保証しきれない。実機検証に加えて、カバレッジ可視化や品質ゲートの悪化防止を足す必要があると判断した。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">実機で聴いて判明：「単体テスト 68 件パス ≠ 完成」</h2>
+        <section class="slide" data-time="0:45" data-note="2つ目、その実機確認を続けたからこそ見えた現実。phaslit はステレオ楽曲から『中央のボーカルだけ』や『左に振られたギターだけ』など、特定の位置の音を抜き出したり消したりする耳コピ支援アプリ。単体テスト 68 件すべてパスして v0.1.0 を公開し、実際に楽曲を流して聴いてみた。すると、中央の音の抽出や、中央を消して左右の楽器を聴きやすくする機能はうまく動いた。ところが本命だった『左だけ・右だけの楽器を抜き出す機能』は全然抜けていなかった。AI が書いたテストが全通しても体験品質は保証しきれない。実機検証に加えて、カバレッジ可視化や品質ゲートの悪化防止を足す必要があると判断した。">
+          <h2 class="h-title">実機で聴いて判明：「単体テスト 68 件パス ≠ 完成」</h2>
 
-          <div class="grid grid-cols-2 gap-7 mt-5">
-            <div class="s-card-good rounded-2xl p-7 flex flex-col justify-between h-[285px]">
-              <div class="text-xl font-extrabold text-emerald-800">実機でうまく動いた（ステレオ音源の分離）</div>
-              <ul class="space-y-4 text-[22px] font-extrabold text-emerald-950 leading-snug">
-                <li>• <b>中央の音（ボーカル等）の抽出</b>：幅を広げれば良好</li>
-                <li>• <b>中央の音を除去</b>：左右の楽器がくっきり聴こえる</li>
-              </ul>
+          <div class="body-area" style="gap:20px;">
+            <!-- Inline SVG Stereo Field Visualization -->
+            <div class="card surf" style="padding:24px 32px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span style="font-size:20px; font-weight:800;">ステレオ楽曲での実機聴感テスト結果（単体テスト 68 件はすべてパス）</span>
+                <span class="pill chip-muted mono">L — Center — R</span>
+              </div>
+              <svg viewBox="0 0 1072 166" width="100%" height="166" style="display:block;">
+                <!-- Row 1: Center Extract (OK) -->
+                <text x="0" y="34" font-size="19" font-weight="800" fill="#047857">✓ 中央の音（ボーカル等）を抽出</text>
+                <rect x="355" y="12" width="440" height="32" rx="16" class="svg-track" />
+                <rect x="515" y="12" width="120" height="32" rx="16" fill="#059669" />
+                <text x="372" y="33" font-size="14" font-weight="700" fill="#64748b">L</text>
+                <text x="575" y="33" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Center</text>
+                <text x="772" y="33" font-size="14" font-weight="700" fill="#64748b">R</text>
+                <text x="820" y="33" font-size="18" font-weight="700" fill="#047857">幅を広げれば良好</text>
+
+                <!-- Row 2: Center Cut (OK) -->
+                <text x="0" y="90" font-size="19" font-weight="800" fill="#047857">✓ 中央の音を除去</text>
+                <rect x="355" y="68" width="440" height="32" rx="16" fill="#059669" />
+                <rect x="520" y="68" width="110" height="32" rx="6" class="svg-track" />
+                <text x="435" y="89" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">L の楽器</text>
+                <text x="575" y="89" text-anchor="middle" font-size="14" font-weight="700" fill="#64748b">除去</text>
+                <text x="715" y="89" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">R の楽器</text>
+                <text x="820" y="89" font-size="18" font-weight="700" fill="#047857">左右がくっきり聴こえる</text>
+
+                <!-- Row 3: L/R Pan Extract (NG) -->
+                <text x="0" y="146" font-size="19" font-weight="800" fill="#be123c">✗ 本命：左だけ・右だけを抽出</text>
+                <rect x="355" y="124" width="440" height="32" rx="16" class="svg-track" />
+                <rect x="355" y="124" width="135" height="32" rx="16" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4" />
+                <text x="422" y="145" text-anchor="middle" font-size="14" font-weight="800" fill="#be123c">L だけ抜きたい</text>
+                <text x="575" y="145" text-anchor="middle" font-size="14" font-weight="700" fill="#64748b">同リズムで打消し？</text>
+                <text x="820" y="145" font-size="18" font-weight="800" fill="#be123c">全然抜き出せない</text>
+              </svg>
             </div>
 
-            <div class="s-card-bad rounded-2xl p-7 flex flex-col justify-between h-[285px]">
-              <div class="text-xl font-extrabold text-rose-800">実機で発覚した未達</div>
-              <div class="space-y-3 my-auto">
-                <div class="text-[28px] font-extrabold text-rose-950 leading-snug">
-                  本命の「左だけ・右だけ」の<br />楽器抽出が全然できない
-                </div>
-                <p class="text-lg text-rose-900/90">左右で同リズムを弾くギター曲では、音が似て打ち消し合った可能性</p>
+            <!-- Decision -->
+            <div class="row-band surf-decision" style="padding:24px 28px;">
+              <div class="row-label t-accent" style="font-size:22px;">得た判断</div>
+              <div class="row-body" style="font-size:23px; font-weight:800;">
+                AI のテスト全通だけでは体験品質を守れない。<br />
+                実機確認 ＋ カバレッジ可視化・品質ゲートの悪化防止を足す必要がある。
               </div>
             </div>
           </div>
 
-          <!-- Next Decision (HIGH HEAT) -->
-          <div class="s-card-decision rounded-2xl px-8 py-6 my-auto flex items-center gap-8">
-            <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">得た判断</div>
-            <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
-              AI のテスト全通だけでは体験品質を守れない。<br />
-              実機確認 ＋ カバレッジ可視化・品質ゲートの悪化防止を足す必要がある。
-            </p>
-          </div>
-
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">11 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">11 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 12: CH2-3 HUMAN INTERVENTION ON LATEST SPEC
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="3つ目、AI の断言にいつ人間が介入するか。専門外の実装案は任せた一方、GITHUB_TOKEN 自動作成 PR の CI 起動について AI が『仕様上イベントが発火しない（Close/Reopen 必須）』と断言した場面があった。ただ、承認待ちで pull_request トリガーが発火するのはわりと最近追加された GitHub Actions の仕様だと自分が知っていた。モデルが認知していない最新情報なら人間が教えて試させるのが妥当と判断し実機検証させたところ、Approve and run で起動成功。ワークフロー案内と README を修正できた。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">AI が知らない「最新仕様」は人間が教えて実測させる</h2>
+        <section class="slide" data-time="0:45" data-note="3つ目、AI の断言にいつ人間が介入するか。専門外の実装案は任せた一方、GITHUB_TOKEN 自動作成 PR の CI 起動について AI が『仕様上イベントが発火しない（Close/Reopen 必須）』と断言した場面があった。ただ、承認待ちで pull_request トリガーが発火するのはわりと最近追加された GitHub Actions の仕様だと自分が知っていた。モデルが認知していない最新情報なら人間が教えて試させるのが妥当と判断し実機検証させたところ、Approve and run で起動成功。ワークフロー案内と README を修正できた。">
+          <h2 class="h-title">AI が知らない「最新仕様」は人間が教えて実測させる</h2>
 
-          <div class="space-y-5 my-auto">
-            <!-- 1. AI Claim -->
-            <div class="s-card-bad rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-rose-800 shrink-0 w-36">AI の断言</div>
-              <p class="text-[22px] text-rose-950 leading-snug">
-                「<span class="mono font-bold">GITHUB_TOKEN</span> 作成 PR は仕様上 CI が発火せず、Close / Reopen が必須です」
-              </p>
+          <div class="body-area">
+            <div style="display:grid; grid-template-columns:5fr 1fr 6fr; gap:18px; align-items:stretch;">
+              <div class="card surf-bad" style="display:flex; flex-direction:column; justify-content:space-between; height:290px;">
+                <div class="t-bad" style="font-size:20px; font-weight:800;">AI の断言（古い前提）</div>
+                <p style="font-size:22px; font-weight:800; line-height:1.5;">
+                  「<span class="mono">GITHUB_TOKEN</span> 作成 PR は<br />
+                  仕様上 CI が発火せず、<br />
+                  Close / Reopen が必須です」
+                </p>
+                <div class="t-bad" style="font-size:18px;">最近の仕様変更を未認知</div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800;" class="t-accent">→</div>
+
+              <div class="card surf-decision" style="display:flex; flex-direction:column; justify-content:space-between; height:290px;">
+                <div class="t-accent" style="font-size:20px; font-weight:800;">自分の判断（最新仕様で介入）</div>
+                <p style="font-size:22px; font-weight:800; line-height:1.5;">
+                  承認待ち発火は <b>GitHub Actions の最新仕様</b>。<br />
+                  断言を鵜呑みにせず「試してみて」と<br />
+                  実機検証を指示
+                </p>
+                <div class="t-accent" style="font-size:18px; font-weight:700;">モデル未認知の領域は人間が補う</div>
+              </div>
             </div>
 
-            <!-- 2. Decision (HIGH HEAT) -->
-            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
-              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
-              <p class="text-2xl font-extrabold text-indigo-950 leading-snug">
-                承認待ち発火は<b>比較的最近の GitHub Actions 仕様</b>。<br />
-                モデル未認知の最新情報は人間が教え、実機検証させるのが妥当と指摘
-              </p>
-            </div>
-
-            <!-- 3. Outcome -->
-            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
-              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
+            <div class="row-band surf-good">
+              <div class="row-label t-good">結果</div>
+              <div class="row-body" style="font-weight:800;">
                 実測で <span class="mono">Approve &amp; run</span> 起動を確認 → ワークフロー案内と README を即修正
-              </p>
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">12 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">12 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 13: CHAPTER 3 DIVIDER
         ========================================================== -->
-        <section class="slide slide-chapter-3 justify-between" data-time="0:06" data-note="最後の第3章です。ここまでの個人開発の試行錯誤を、普段の業務（Claude Code 環境）にどう持ち帰るか。ハーネス設計・個人と業務の線引き・モデル肌感の3点を話します。">
-          <div class="my-auto space-y-6">
-            <div class="mono text-[72px] font-extrabold leading-none text-amber-300/80">03</div>
-            <h2 class="text-[52px] font-extrabold leading-[1.22] text-white">
-              ハーネス設計と境界線を<br />
-              業務へどう持ち帰るか
+        <section class="slide slide-dark" data-time="0:06" data-note="最後の第3章です。ここまでの個人開発の試行錯誤を、普段の業務（Claude Code 環境）にどう持ち帰るか。ハーネス設計・個人と業務の線引き・モデル肌感の3点を話します。">
+          <div></div>
+          <div style="margin:auto 0;">
+            <div class="chapter-num mono" style="color:#fcd34d;">03</div>
+            <div class="chapter-bar" style="background:#f59e0b;"></div>
+            <h2 style="font-size:52px; font-weight:800; line-height:1.22; color:#ffffff;">
+              ハーネス設計と境界線を<br />業務へどう持ち帰るか
             </h2>
           </div>
-          <div class="flex justify-end">
-            <span class="mono text-sm text-amber-200/80">13 / 18</span>
-          </div>
+          <div class="page-foot mono" style="color:#94a3b8;">13 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 14: CH3-1 HARNESS DESIGN (MOTIVATION -> DECISION -> OUTCOME)
+             SLIDE 14: CH3-1 HARNESS DESIGN
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="第3章の1つ目、ハーネス設計。仕事で Claude を使う中で、暗黙的にメモリが増え続けると過剰なハーネスプロンプトとして高性能モデルのパワーを削いでしまう懸念があった。そこで自動メモリは最初から OFF にし、GEMINI.md は『人間と AI が開発スタイルを共有するため』だけに使うと判断。現モデルの欠点を補うルールは極力減らし、想定モデル名と見直し日を明記して上位移行時に断捨離できる形にした。結果、摩擦の瞬間（お世辞封鎖やコミット粒度）だけ追記して約 35 行の薄い状態を維持できた。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">高性能モデルの力を削がないよう、ハーネスを薄く保つ</h2>
+        <section class="slide" data-time="0:45" data-note="第3章の1つ目、ハーネス設計。仕事で Claude を使う中で、暗黙的にメモリが増え続けると過剰なハーネスプロンプトとして高性能モデルのパワーを削いでしまう懸念があった。そこで自動メモリは最初から OFF にし、GEMINI.md は『人間と AI が開発スタイルを共有するため』だけに使うと判断。現モデルの欠点を補うルールは極力減らし、想定モデル名と見直し日を明記して上位移行時に断捨離できる形にした。結果、摩擦の瞬間（お世辞封鎖やコミット粒度）だけ追記して約 35 行の薄い状態を維持できた。">
+          <h2 class="h-title">高性能モデルの力を削がないよう、ハーネスを薄く保つ</h2>
 
-          <div class="space-y-5 my-auto">
-            <!-- 1. Motivation -->
-            <div class="s-card-warn rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-amber-800 shrink-0 w-36">避けたかったこと</div>
-              <p class="text-[22px] text-amber-950 leading-snug">
-                暗黙的にメモリが増え続け、<b>過剰なハーネスプロンプトとして高性能モデルのパワーを削ぐ</b>こと。
-              </p>
+          <div class="body-area">
+            <div class="row-band surf-warn">
+              <div class="row-label t-warn">避けたいこと</div>
+              <div class="row-body">
+                暗黙的にメモリが増え続け、<b>過剰なハーネスとして高性能モデルのパワーを削ぐ</b>こと。
+              </div>
             </div>
 
-            <!-- 2. Decision (HIGH HEAT) -->
-            <div class="s-card-decision rounded-2xl px-8 py-6 flex items-center gap-8">
-              <div class="text-2xl font-extrabold text-indigo-700 shrink-0 w-36">自分の判断</div>
-              <div class="space-y-2 text-indigo-950">
-                <p class="text-2xl font-extrabold leading-snug">
+            <div class="row-band surf-decision" style="padding:26px 28px;">
+              <div class="row-label t-accent" style="font-size:22px;">自分の判断</div>
+              <div class="row-body">
+                <div style="font-size:24px; font-weight:800;">
                   自動メモリは OFF。<span class="mono">GEMINI.md</span> は「開発スタイル共有」だけに絞る
-                </p>
-                <p class="text-xl text-indigo-900">
+                </div>
+                <div class="t-accent" style="font-size:20px; font-weight:700; margin-top:8px;">
                   想定モデル名と見直し日を明記し、上位モデル移行時に欠点補正ルールを断捨離
-                </p>
+                </div>
               </div>
             </div>
 
-            <!-- 3. Outcome -->
-            <div class="s-card-good rounded-2xl px-8 py-5 flex items-center gap-8">
-              <div class="text-xl font-extrabold text-emerald-800 shrink-0 w-36">結果</div>
-              <p class="text-[22px] font-extrabold text-emerald-950 leading-snug">
-                摩擦の瞬間だけ追記（お世辞封鎖・コミット粒度）し <b>約 35 行</b>を維持。手順書は <span class="mono">Skills</span> へ分離。
-              </p>
+            <div class="row-band surf-good">
+              <div class="row-label t-good">結果</div>
+              <div class="row-body" style="font-weight:800; font-size:21px;">
+                摩擦の瞬間だけ追記（お世辞封鎖・コミット粒度）し <b>約 35 行</b>を維持。<br />
+                特定タスクの手順書は <span class="mono">Skills</span> へ分離。
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">14 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">14 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 15: CH3-2 PERSONAL VS WORK BOUNDARY
+             SLIDE 15: CH3-2 PERSONAL VS WORK (REVERSIBILITY SPECTRUM SVG #4)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:45" data-note="2つ目、個人開発と業務の線引き。個人開発はステークホルダーがいないから、進める中でチケットの内容を本来の目的から自分の裁量で柔軟に変えられるし、自分が許せるなら PR マージまで自動化できる。一方、仕事ではチケットの目的を勝手には変えられないし、DB やインフラなど後から変更しにくい領域は人間が慎重に設計する必要がある。だから業務では『コミット完了まで AI → 人間判断で改善 → PR オープンまで AI』という線引きにしている。ただ両方に共通するのは、AI でリファクタコストが激減したので、取り返しのつくコード品質は後から整理しようというマインド。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">「取り返しがつくか」で、個人と業務の委譲を変える</h2>
+        <section class="slide" data-time="0:45" data-note="2つ目、個人開発と業務の線引き。個人開発はステークホルダーがいないから、進める中でチケットの内容を本来の目的から自分の裁量で柔軟に変えられるし、自分が許せるなら PR マージまで自動化できる。一方、仕事ではチケットの目的を勝手には変えられないし、DB やインフラなど後から変更しにくい領域は人間が慎重に設計する必要がある。だから業務では『コミット完了まで AI → 人間判断で改善 → PR オープンまで AI』という線引きにしている。ただ両方に共通するのは、AI でリファクタコストが激減したので、取り返しのつくコード品質は後から整理しようというマインド。">
+          <h2 class="h-title">「取り返しがつくか」で、個人と業務の委譲を変える</h2>
 
-          <div class="grid grid-cols-2 gap-8 mt-5">
-            <div class="s-card rounded-2xl p-8 h-[335px] flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <h3 class="text-3xl font-extrabold">個人開発</h3>
-                <span class="text-base font-bold px-3.5 py-1 rounded-full s-pill">ステークホルダー不在</span>
+          <div class="body-area" style="gap:20px;">
+            <!-- Reversibility Spectrum Bar (Inline SVG) -->
+            <svg viewBox="0 0 1136 92" width="100%" height="92" style="display:block;">
+              <defs>
+                <linearGradient id="revGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="55%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#e11d48" />
+                </linearGradient>
+              </defs>
+              <text x="0" y="24" font-size="18" font-weight="800" fill="#047857">← 取り返しがつく（AI リファクタで安価）</text>
+              <text x="1136" y="24" text-anchor="end" font-size="18" font-weight="800" fill="#be123c">後から変えにくい（人間が慎重に握る） →</text>
+              <rect x="0" y="38" width="1136" height="14" rx="7" fill="url(#revGrad)" />
+              <circle cx="140" cy="45" r="9" fill="#059669" stroke="#ffffff" stroke-width="3" />
+              <text x="140" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">コード構造・細部</text>
+              <circle cx="568" cy="45" r="9" fill="#4f46e5" stroke="#ffffff" stroke-width="3" />
+              <text x="568" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">PR オープン・レビュー</text>
+              <circle cx="980" cy="45" r="9" fill="#e11d48" stroke="#ffffff" stroke-width="3" />
+              <text x="980" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#334155">DB・インフラ・チケット目的の合意</text>
+            </svg>
+
+            <div class="grid-2">
+              <div class="card surf" style="display:flex; flex-direction:column; gap:24px; height:225px; justify-content:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <h3 style="font-size:26px; font-weight:800;">個人開発</h3>
+                  <span class="pill chip-muted">ステークホルダー不在</span>
+                </div>
+                <ul style="display:flex; flex-direction:column; gap:14px; font-size:20px; line-height:1.4;">
+                  <li>• チケットの目的や仕様を<b>自分の裁量で変えられる</b></li>
+                  <li>• 自分が許せるなら <b>PR マージまで自動化</b></li>
+                </ul>
               </div>
-              <ul class="space-y-4 text-[21px] leading-snug">
-                <li>• チケットの目的や仕様を<b>自分の裁量で変えられる</b></li>
-                <li>• 自分が許せるなら <b>PR マージまで自動化</b></li>
-                <li>• 権限拡大や自律完走の限界を試せる場</li>
-              </ul>
+
+              <div class="card surf-decision" style="display:flex; flex-direction:column; gap:24px; height:225px; justify-content:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <h3 style="font-size:26px; font-weight:800;" class="t-accent">業務のチーム開発</h3>
+                  <span class="pill chip-dark">合意・変更コスト重視</span>
+                </div>
+                <ul style="display:flex; flex-direction:column; gap:14px; font-size:20px; font-weight:700; line-height:1.4;">
+                  <li>• チケット本来の目的を勝手には変えられない</li>
+                  <li>• DB・インフラは慎重設計、<b>PR オープンまで委譲</b></li>
+                </ul>
+              </div>
             </div>
 
-            <div class="s-card-decision rounded-2xl p-8 h-[335px] flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <h3 class="text-3xl font-extrabold text-indigo-950">業務のチーム開発</h3>
-                <span class="text-base font-bold px-3.5 py-1 rounded-full bg-indigo-600 text-white">合意・変更コスト重視</span>
-              </div>
-              <ul class="space-y-4 text-[21px] text-indigo-950 leading-snug font-bold">
-                <li>• チケット本来の目的を勝手には変えられない</li>
-                <li>• DB・インフラなど変えにくい領域は慎重に設計</li>
-                <li>• コミット → 人間判断で改善 → PR オープンまで委譲</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="s-card-good rounded-2xl px-8 py-5 my-auto text-center">
-            <p class="text-[23px] font-extrabold text-emerald-950">
+            <div class="left-bar-good" style="font-size:22px; font-weight:800;">
               共通マインド：AI でリファクタが安くなった → 取り返しのつくコード品質は後から整理する
-            </p>
+            </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">15 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">15 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 16: CH3-3 VS CLAUDE CODE (OPUS 5.5)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:40" data-note="3つ目、普段 Claude Code（Opus 5.5）を使っている立場から見た率直な肌感。強みは3つ：①日本語が極めて自然でいわゆる Claude 語がない、②Opus 5.5 より気が利いて計画力があり機能提案が素直に受け入れられ確認少なく前に進む、③もし会社で使えるなら Claude 語の添削やバックログリファインメントを任せたいくらい。一方の注意点も3つ：①週末 24 時間の High effort 利用で Weekly limit が残り 30% 未満（Medium 運用を検討中）、②GUI 英語・実行中スリープ防止不足・Hooks 非互換（APM＋命名規則で共存管理）、③初期の大げさな褒め方（ルールで即封鎖）や自身の UI・プラン仕様の誤案内。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">Claude Code（Opus 5.5）と比べた強みと注意点</h2>
+        <section class="slide" data-time="0:40" data-note="3つ目、普段 Claude Code（Opus 5.5）を使っている立場から見た率直な肌感。強みは3つ：①日本語が極めて自然でいわゆる Claude 語がない、②Opus 5.5 より気が利いて計画力があり機能提案が素直に受け入れられ確認少なく前に進む、③もし会社で使えるなら Claude 語の添削やバックログリファインメントを任せたいくらい。一方の注意点も3つ：①週末 24 時間の High effort 利用で Weekly limit が残り 30% 未満（Medium 運用を検討中）、②GUI 英語・実行中スリープ防止不足・Hooks 非互換（APM＋命名規則で共存管理）、③初期の大げさな褒め方（ルールで即封鎖）や自身の UI・プラン仕様の誤案内。">
+          <h2 class="h-title">Claude Code（Opus 5.5）と比べた強みと注意点</h2>
 
-          <div class="grid grid-cols-2 gap-8 my-auto">
-            <div class="s-card-good rounded-2xl p-7 h-[430px] flex flex-col justify-between">
-              <div class="text-2xl font-extrabold text-emerald-800">強み（Gemini 4 Neon / Desktop）</div>
-              <ul class="space-y-5 text-[21px] font-extrabold text-emerald-950 leading-snug">
-                <li>• 日本語が極めて自然<span class="block text-lg font-normal text-emerald-900/85 mt-0.5">いわゆる「Claude 語」がなくストレスがない</span></li>
-                <li>• 気が利き、計画力が高い<span class="block text-lg font-normal text-emerald-900/85 mt-0.5">Opus 5.5 より提案が素直に入り、確認少なく前に進む</span></li>
-                <li>• 業務で使えるなら？<span class="block text-lg font-normal text-emerald-900/85 mt-0.5"><b>Claude 語の添削・バックログリファインメント</b>を任せたい</span></li>
-              </ul>
-            </div>
+          <div class="body-area">
+            <div class="grid-2" style="gap:36px;">
+              <div class="left-bar-good" style="display:flex; flex-direction:column; gap:26px; padding-top:4px; padding-bottom:4px;">
+                <div class="t-good" style="font-size:24px; font-weight:800;">強み（Gemini 4 Neon / Desktop）</div>
+                <ul style="display:flex; flex-direction:column; gap:22px;">
+                  <li>
+                    <div style="font-size:22px; font-weight:800;">日本語が極めて自然</div>
+                    <div class="t-muted" style="font-size:18px; margin-top:4px;">いわゆる「Claude 語」がなくストレスがない</div>
+                  </li>
+                  <li>
+                    <div style="font-size:22px; font-weight:800;">気が利き、計画力が高い</div>
+                    <div class="t-muted" style="font-size:18px; margin-top:4px;">Opus 5.5 より提案が素直に入り、確認少なく前に進む</div>
+                  </li>
+                  <li>
+                    <div style="font-size:22px; font-weight:800;">業務で使えるなら？</div>
+                    <div class="t-muted" style="font-size:18px; margin-top:4px;"><b>Claude 語の添削・バックログリファインメント</b>を任せたい</div>
+                  </li>
+                </ul>
+              </div>
 
-            <div class="s-card-warn rounded-2xl p-7 h-[430px] flex flex-col justify-between">
-              <div class="text-2xl font-extrabold text-amber-800">現実的な制約・注意点</div>
-              <ul class="space-y-5 text-[21px] font-extrabold text-amber-950 leading-snug">
-                <li>• Weekly Limit 残 30% 未満<span class="block text-lg font-normal text-amber-900/85 mt-0.5">週末 24h（High effort）で消費。Medium 運用を検討中</span></li>
-                <li>• 機能差と Hooks 非互換<span class="block text-lg font-normal text-amber-900/85 mt-0.5">GUI 英語・スリープ防止不足。資産は APM＋命名規則で共存</span></li>
-                <li>• 過剰なお世辞と仕様の誤案内<span class="block text-lg font-normal text-amber-900/85 mt-0.5">初期の大げさな褒め方（ルールで封鎖）や自身 UI の誤認</span></li>
-              </ul>
+              <div class="left-bar-warn" style="display:flex; flex-direction:column; gap:26px; padding-top:4px; padding-bottom:4px;">
+                <div class="t-warn" style="font-size:24px; font-weight:800;">現実的な制約・注意点</div>
+                <ul style="display:flex; flex-direction:column; gap:22px;">
+                  <li>
+                    <div style="font-size:22px; font-weight:800;">Weekly Limit 残 30% 未満</div>
+                    <div class="t-muted" style="font-size:18px; margin-top:4px;">週末 24h（High effort）で消費。Medium 運用を検討中</div>
+                  </li>
+                  <li>
+                    <div style="font-size:22px; font-weight:800;">機能差と Hooks 非互換</div>
+                    <div class="t-muted" style="font-size:18px; margin-top:4px;">GUI 英語・スリープ防止不足。資産は APM＋命名規則で共存</div>
+                  </li>
+                  <li>
+                    <div style="font-size:22px; font-weight:800;">過剰なお世辞と仕様の誤案内</div>
+                    <div class="t-muted" style="font-size:18px; margin-top:4px;">初期の大げさな褒め方（ルールで封鎖）や自身 UI の誤認</div>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">16 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">16 / 18</div>
         </section>
 
         <!-- =========================================================
              SLIDE 17: SUMMARY & CALL TO ACTION
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:35" data-note="まとめです。今日話した3つの判断軸を振り返ります。①権限・停止条件・環境はログと不満から段階的に広げる。②コード理解が理想だが、割り切るときは目的・実機・最新仕様を握る。③ハーネスは薄く保ち、『取り返しがつくか』で業務との境界を引く。ただし大事な前提として、ここまで AI に任せられる（特に薄いハーネスで回せる）のは、モデルの性能が高いからこそ成り立つ話です。目の前の業務タスクの外でも AI 開発を試すことで、今のモデルならどこまで任せられるかの判断軸が見つかります。最後におまけとして、この資料自体をどう作ったか 1 枚だけ紹介します。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">まとめ：業務の外で試した実験が、業務の判断軸になる</h2>
+        <section class="slide" data-time="0:35" data-note="まとめです。今日話した3つの判断軸を振り返ります。①権限・停止条件・環境はログと不満から段階的に広げる。②コード理解が理想だが、割り切るときは目的・実機・最新仕様を握る。③ハーネスは薄く保ち、『取り返しがつくか』で業務との境界を引く。ただし大事な前提として、ここまで AI に任せられる（特に薄いハーネスで回せる）のは、モデルの性能が高いからこそ成り立つ話です。目の前の業務タスクの外でも AI 開発を試すことで、今のモデルならどこまで任せられるかの判断軸が見つかります。最後におまけとして、この資料自体をどう作ったか 1 枚だけ紹介します。">
+          <h2 class="h-title">まとめ：業務の外で試した実験が、業務の判断軸になる</h2>
 
-          <div class="grid grid-cols-3 gap-6 mt-4">
-            <div class="s-card-accent rounded-2xl p-6 h-[215px] flex flex-col justify-between">
-              <div class="mono text-3xl font-extrabold text-indigo-600">01</div>
-              <div class="text-[21px] font-extrabold text-indigo-950 leading-snug">権限・停止条件・環境は<br />ログと不満から広げる</div>
+          <div class="body-area" style="gap:28px;">
+            <div class="grid-3">
+              <div class="left-bar" style="padding-top:6px; padding-bottom:6px;">
+                <div class="mono t-accent" style="font-size:34px; font-weight:800;">01</div>
+                <div style="font-size:22px; font-weight:800; line-height:1.45; margin-top:12px;">権限・停止条件・環境は<br />ログと不満から広げる</div>
+              </div>
+
+              <div class="left-bar-good" style="padding-top:6px; padding-bottom:6px;">
+                <div class="mono t-good" style="font-size:34px; font-weight:800;">02</div>
+                <div style="font-size:22px; font-weight:800; line-height:1.45; margin-top:12px;">割り切るなら<br />目的・実機・最新仕様を握る</div>
+              </div>
+
+              <div class="left-bar-warn" style="padding-top:6px; padding-bottom:6px;">
+                <div class="mono t-warn" style="font-size:34px; font-weight:800;">03</div>
+                <div style="font-size:22px; font-weight:800; line-height:1.45; margin-top:12px;">高性能モデルを前提に、<br />薄いハーネス＋取り返し基準</div>
+              </div>
             </div>
 
-            <div class="s-card-good rounded-2xl p-6 h-[215px] flex flex-col justify-between">
-              <div class="mono text-3xl font-extrabold text-emerald-600">02</div>
-              <div class="text-[21px] font-extrabold text-emerald-950 leading-snug">割り切るなら<br />目的・実機・最新仕様を握る</div>
-            </div>
-
-            <div class="s-card-warn rounded-2xl p-6 h-[215px] flex flex-col justify-between">
-              <div class="mono text-3xl font-extrabold text-amber-600">03</div>
-              <div class="text-[21px] font-extrabold text-amber-950 leading-snug">高性能モデルを前提に、<br />薄いハーネス＋取り返し基準</div>
+            <div class="card surf-decision" style="padding:28px 34px; display:flex; flex-direction:column; gap:10px;">
+              <p style="font-size:25px; font-weight:800; line-height:1.4;">
+                ここまで任せられる（特に薄いハーネスで回る）のは、高いモデル性能が前提。
+              </p>
+              <p class="t-accent" style="font-size:20px; line-height:1.5;">
+                目の前の業務タスクの外でも AI 開発を試すことで、<br />「今のモデルならどこまで任せられるか」の自分なりの判断軸が見つかる。
+              </p>
             </div>
           </div>
 
-          <div class="s-card-decision rounded-2xl px-8 py-6 my-auto space-y-2">
-            <p class="text-[25px] font-extrabold text-indigo-950 leading-snug">
-              ここまで任せられる（特に薄いハーネスで回る）のは、高いモデル性能が前提。
-            </p>
-            <p class="text-[21px] text-indigo-900 leading-snug">
-              目の前の業務タスクの外でも AI 開発を試すことで、「今のモデルならどこまで任せられるか」の自分なりの判断軸が見つかる。
-            </p>
-          </div>
-
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">17 / 18</span>
-          </div>
+          <div class="page-foot t-subtle mono">17 / 18</div>
         </section>
 
         <!-- =========================================================
-             SLIDE 18: HOW THIS DECK WAS MADE (META)
+             SLIDE 18: HOW THIS DECK WAS MADE (META PROCESS)
         ========================================================== -->
-        <section class="slide justify-between" data-time="0:30" data-note="最後におまけです。実はこの発表資料自体も、Antigravity との反復で作りました。v1 では過去 30 セッションのローカルログを一括収集させて、サイドペインでプレビューできる HTML スライドの叩き台を作成。v2 ではログに出ない実機聴感や判断の裏側を AI からインタビューしてもらい一次情報を補完。v3 で 5 観点の重み付けをして 10 分向けに情報を削ぎ落とし、v4 でサイドプレビューを見ながら 3 章の因果構成へ組み替えてノイズを一掃しました。各段階を Git 管理し、HTML の印刷設定からそのまま PDF 化しています。集計と実装は AI、インタビュー回答と取捨選択・構成判断は人間という、まさに今日話した協働そのものでした。ご清聴ありがとうございました。">
-          <h2 class="text-[40px] font-extrabold tracking-tight">おまけ：本資料自体も Antigravity との反復で作った</h2>
+        <section class="slide" data-time="0:30" data-note="最後におまけです。実はこの発表資料自体も、Antigravity との反復で作りました。v1 では過去 30 セッションのローカルログを一括収集させて、サイドペインでプレビューできる HTML スライドの叩き台を作成。v2 ではログに出ない実機聴感や判断の裏側を AI からインタビューしてもらい一次情報を補完。v3 で 5 観点の重み付けをして 10 分向けに情報を削ぎ落とし、v4 でサイドプレビューを見ながら 3 章の因果構成へ組み替えてノイズを一掃。v5〜v6 で図解とデザインを整え、各段階を Git 管理したうえで単体 HTML からそのまま PDF 化しました。集計と実装は AI、背景の言語化と取捨選択・構成判断は人間という、まさに今日話した協働そのものでした。ご清聴ありがとうございました。">
+          <h2 class="h-title">おまけ：本資料自体も Antigravity との反復で作った</h2>
 
-          <div class="grid grid-cols-4 gap-5 mt-5">
-            <div class="s-card rounded-2xl p-6 h-[290px] flex flex-col justify-between">
-              <div class="mono text-2xl font-extrabold text-indigo-600">v1 収集・叩き</div>
-              <p class="text-xl leading-snug">
-                30 セッションのローカルログを一括収集し、サイド表示できる HTML スライドを作成
-              </p>
+          <div class="body-area" style="gap:26px;">
+            <div class="grid-4">
+              <div class="card surf" style="height:235px; display:flex; flex-direction:column; gap:20px;">
+                <div class="mono t-accent" style="font-size:22px; font-weight:800;">v1 収集・叩き</div>
+                <p style="font-size:19px; line-height:1.55;">
+                  30 セッションのログを一括収集し、サイド表示できる HTML スライドを作成
+                </p>
+              </div>
+
+              <div class="card surf" style="height:235px; display:flex; flex-direction:column; gap:20px;">
+                <div class="mono t-good" style="font-size:22px; font-weight:800;">v2 インタビュー</div>
+                <p style="font-size:19px; line-height:1.55;">
+                  ログに出ない実機聴感や思考の裏側を AI から質問してもらい補完
+                </p>
+              </div>
+
+              <div class="card surf" style="height:235px; display:flex; flex-direction:column; gap:20px;">
+                <div class="mono t-warn" style="font-size:22px; font-weight:800;">v3 取捨選択</div>
+                <p style="font-size:19px; line-height:1.55;">
+                  5 観点（業務還元・DX 等）で重み付けし、10 分向けに情報量を削減
+                </p>
+              </div>
+
+              <div class="card surf" style="height:235px; display:flex; flex-direction:column; gap:20px;">
+                <div class="mono t-accent" style="font-size:22px; font-weight:800;">v4〜6 構成・図解</div>
+                <p style="font-size:19px; line-height:1.55;">
+                  サイドプレビューしながら 3 章・因果構造へ組み替え、図解と印刷検証を仕上げ
+                </p>
+              </div>
             </div>
 
-            <div class="s-card rounded-2xl p-6 h-[290px] flex flex-col justify-between">
-              <div class="mono text-2xl font-extrabold text-emerald-600">v2 インタビュー</div>
-              <p class="text-xl leading-snug">
-                ログに出ない実機聴感や思考の裏側を AI から質問してもらい一次情報を補完
+            <div class="card surf-decision" style="padding:24px 32px; display:flex; flex-direction:column; gap:8px;">
+              <p style="font-size:23px; font-weight:800; line-height:1.4;">
+                各段階を Git リポジトリへコミットし、依存ゼロの単体 HTML からそのまま PDF 化
               </p>
-            </div>
-
-            <div class="s-card rounded-2xl p-6 h-[290px] flex flex-col justify-between">
-              <div class="mono text-2xl font-extrabold text-amber-600">v3 取捨選択</div>
-              <p class="text-xl leading-snug">
-                5 観点（業務還元・DX 等）で重み付けし、10 分向けに情報量を削ぎ落とし
-              </p>
-            </div>
-
-            <div class="s-card rounded-2xl p-6 h-[290px] flex flex-col justify-between">
-              <div class="mono text-2xl font-extrabold text-indigo-600">v4 構成・磨き</div>
-              <p class="text-xl leading-snug">
-                サイドプレビューを見ながら 3 章・因果構造へ組み替え、小さい文字を一掃
+              <p class="t-accent" style="font-size:19px; line-height:1.45;">
+                ログ集計・HTML 実装は AI、背景の言語化・取捨選択・構成判断は人間という協働プロセスで仕上げた
               </p>
             </div>
           </div>
 
-          <div class="s-card-decision rounded-2xl px-8 py-6 my-auto space-y-2">
-            <p class="text-[24px] font-extrabold text-indigo-950 leading-snug">
-              各段階を Git リポジトリへコミットし、単体 HTML の印刷設定からそのまま PDF 化
-            </p>
-            <p class="text-[20px] text-indigo-900 leading-snug">
-              ログ集計・HTML 実装は AI、背景の言語化・取捨選択・構成判断は人間という協働プロセスで仕上げた
-            </p>
-          </div>
-
-          <div class="flex justify-end">
-            <span class="mono text-sm s-subtle">18 / 18</span>
+          <div class="page-foot-split t-subtle mono">
+            <span>github.com/shota-kamezawa/slides</span>
+            <span style="font-size:14px;">18 / 18</span>
           </div>
         </section>
 
@@ -882,22 +1227,22 @@
   </main>
 
   <!-- Speaker Notes Drawer -->
-  <aside id="notes-panel" class="no-print hidden shrink-0 border-t border-[var(--border,#cbd5e1)] bg-[var(--card,#ffffff)] px-5 py-3 text-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground,#475569)]">スピーカーノート（話し方の目安）</span>
-      <span id="notes-time" class="mono text-xs text-[var(--muted-foreground,#475569)]"></span>
+  <aside id="notes-panel" class="no-print notes-panel hidden">
+    <div class="notes-head">
+      <span>スピーカーノート（話し方の目安）</span>
+      <span id="notes-time" class="mono"></span>
     </div>
-    <p id="notes-text" class="text-[var(--foreground,#0f172a)] leading-relaxed"></p>
+    <p id="notes-text" class="notes-body"></p>
   </aside>
 
   <!-- Grid Overview Modal -->
-  <div id="grid-overlay" class="no-print grid-overlay bg-[var(--background,#f1f5f9)]">
-    <div class="max-w-6xl mx-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-sm font-semibold">全スライド一覧（クリックで移動 / Esc で閉じる）</h2>
-        <button id="btn-grid-close" class="px-3 py-1 rounded border border-[var(--border,#cbd5e1)] bg-[var(--card,#ffffff)] text-xs cursor-pointer">閉じる</button>
+  <div id="grid-overlay" class="no-print grid-overlay">
+    <div class="grid-wrap">
+      <div class="grid-head">
+        <span>全スライド一覧（クリックで移動 / Esc で閉じる）</span>
+        <button id="btn-grid-close" class="btn">閉じる</button>
       </div>
-      <div id="grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="grid-container" class="grid-cards"></div>
     </div>
   </div>
 
@@ -961,10 +1306,9 @@
         gridContainer.innerHTML = '';
         slides.forEach((slide, idx) => {
           const wrapper = document.createElement('div');
-          wrapper.className = 'space-y-1.5';
 
           const card = document.createElement('div');
-          card.className = `thumb-card border ${idx === current ? 'ring-2 ring-[var(--primary,#4f46e5)] border-[var(--primary,#4f46e5)]' : 'border-[var(--border,#cbd5e1)]'} ${isDarkCanvas ? 'canvas-dark' : 'canvas-light'}`;
+          card.className = `thumb-card ${idx === current ? 'current' : ''} ${isDarkCanvas ? 'canvas-dark' : 'canvas-light'}`;
 
           const inner = document.createElement('div');
           inner.className = 'thumb-inner';
@@ -982,9 +1326,9 @@
           });
 
           const label = document.createElement('div');
-          label.className = 'flex items-center justify-between text-xs text-[var(--muted-foreground,#475569)] px-1';
+          label.className = 'thumb-label';
           const titleEl = slide.querySelector('h1, h2');
-          label.innerHTML = `<span class="truncate font-medium">${idx + 1}. ${titleEl ? titleEl.textContent.trim() : 'Slide'}</span><span class="mono shrink-0 ml-2">${slide.dataset.time || ''}</span>`;
+          label.innerHTML = `<span>${idx + 1}. ${titleEl ? titleEl.textContent.trim() : 'Slide'}</span><span class="mono">${slide.dataset.time || ''}</span>`;
 
           wrapper.appendChild(card);
           wrapper.appendChild(label);
